@@ -1,9 +1,9 @@
 defmodule ExPilot.ArenaTest do
   use ExUnit.Case, async: false
 
+  alias Cauldron.{Player, World}
+  alias Cauldron.Worlds.Sweeper
   alias Cauldron2D.Grid.Coarse
-  alias Cauldron2D.{Player, World}
-  alias Cauldron2D.Worlds.Sweeper
   alias Drafter.Test, as: DT
   alias ExPilot.{Arenas, Robot}
 
@@ -154,7 +154,7 @@ defmodule ExPilot.ArenaTest do
     refute MapSet.member?(threatened, :fire)
   end
 
-  test "a robot's attack and defence come from its skill: an aggressive one locks on sooner and shields less" do
+  test "a robot's attack and defense come from its skill: an aggressive one locks on sooner and shields less" do
     grid = fn _ -> :open end
     me = %{id: {:robot, 1}, pos: {10.0, 10.0}, heading: 0, alive?: true, team: nil, fuel: 900}
     enemy = %{id: :alice, pos: {20.0, 10.0}, alive?: true, team: nil}
@@ -181,7 +181,7 @@ defmodule ExPilot.ArenaTest do
     assert shielding.(1.0) >= 75
   end
 
-  test "as a Cauldron2D.Robot brain it remembers its burn and answers with held actions" do
+  test "as a Cauldron.Robot brain it remembers its burn and answers with held actions" do
     memory = Robot.init(arena: :nowhere)
     me = %{id: {:robot, 1}, pos: {10.0, 10.0}, heading: 0, alive?: true, team: nil, fuel: 900}
     enemy = %{id: :alice, pos: {20.0, 10.0}, alive?: true, team: nil}

@@ -1,10 +1,10 @@
 defmodule ExPilot.Mode do
   @moduledoc """
-  The kinds of arena `ExPilot.Game.mode/1` tells apart, in words and in colour, for every
+  The kinds of arena `ExPilot.Game.mode/1` tells apart, in words and in color, for every
   client's lobby.
 
       ExPilot.Mode.name(:ctf)
-      ExPilot.Mode.colour(:ctf)
+      ExPilot.Mode.color(:ctf)
       ExPilot.Mode.kind(:ctf)
   """
 
@@ -15,7 +15,7 @@ defmodule ExPilot.Mode do
     race: "race",
     duel: "duel"
   }
-  @colours %{
+  @colors %{
     dogfight: {255, 184, 77},
     ctf: {111, 227, 154},
     team: {127, 214, 255},
@@ -27,17 +27,17 @@ defmodule ExPilot.Mode do
   @spec name(atom() | String.t()) :: String.t()
   def name(mode), do: Map.get(@names, atom(mode), to_string(mode))
 
-  @doc "The kind's colour."
-  @spec colour(atom() | String.t()) :: {byte(), byte(), byte()}
-  def colour(mode), do: Map.get(@colours, atom(mode), {200, 200, 210})
+  @doc "The kind's color."
+  @spec color(atom() | String.t()) :: {byte(), byte(), byte()}
+  def color(mode), do: Map.get(@colors, atom(mode), {200, 200, 210})
 
-  @doc "The kind as a lobby lists it: `{name, colour}`."
+  @doc "The kind as a lobby lists it: `{name, color}`."
   @spec kind(atom() | String.t()) :: {String.t(), {byte(), byte(), byte()}}
-  def kind(mode), do: {name(mode), colour(mode)}
+  def kind(mode), do: {name(mode), color(mode)}
 
   @doc "The mode a lobby's kind stands for; `:dogfight` for a kind that is none of them."
   @spec of_kind({String.t(), tuple()} | nil) :: atom()
-  def of_kind({name, _colour}),
+  def of_kind({name, _color}),
     do: Enum.find_value(@names, :dogfight, fn {mode, text} -> if text == name, do: mode end)
 
   def of_kind(_none), do: :dogfight

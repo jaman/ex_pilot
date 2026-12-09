@@ -6,7 +6,7 @@ defmodule ExPilot.Duels.Remote do
       {:ok, duel} = ExPilot.Duels.Remote.challenge("http://arcade:2280/api", token, "bob", "dogfight", 5)
       :ok = ExPilot.Duels.Remote.cancel("http://arcade:2280/api", token, duel.id)
 
-  `url` is the server's API, `token` one from `Cauldron2D.Net.Remote.login/4`, `arena`
+  `url` is the server's API, `token` one from `Cauldron.Net.Remote.login/4`, `arena`
   the name of the arena the duel borrows its map from. The duel comes back as
   `ExPilot.Duels` describes it with string keys turned to atoms and its arena a string;
   `{:error, text}` carries the server's reason.

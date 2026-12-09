@@ -14,23 +14,24 @@ defmodule ExPilot.Client do
 
   The arenas come from the prop `:source`: `:local` (the default), the arenas this VM
   runs; `{:node, node}`, a connected node's, joined across the connection; `{:url,
-  url, token}`, a server's over its WebSocket through `Cauldron2D.Net.Link.World`, whose
-  views are the wire's frames — drawn here from the local atlas, their hud as the
-  server wrote it, with no music of their own. A browser's join params `team` and
+  url, token}`, a server's over its WebSocket through `Cauldron.Net.Link.World`, whose
+  views carry the server's picture or a scene drawn here with the local atlas, their
+  hud as the server wrote it, with no music of their own. A browser's join params `team` and
   `spectate` become the join props.
   """
 
-  @behaviour Cauldron2D.Client.Game
+  use Cauldron2D.Client.Game
 
-  alias Cauldron2D.Net.Link
-  alias Cauldron2D.Net.Remote
+  alias Cauldron.Net.Link
+  alias Cauldron.Net.Remote
+  alias Cauldron2D.Net.RemoteScene
   alias ExPilot.{Alias, Arenas, Art, Game, Gear, Guide, Map, Mode, Music, Padmap, Radar}
   alias ExPilot.{Shipshape, Sound}
 
   alias ExPilot.Client.{LeadersPage, SoundPage}
   alias ExPilot.Web.Auth
 
-  @colours %{
+  @colors %{
     cyan: {80, 220, 240},
     yellow: {255, 255, 0},
     red: {255, 80, 80},
@@ -41,6 +42,9 @@ defmodule ExPilot.Client do
 
   @impl true
   def title, do: %{name: "EXPILOT", tagline: "an XPilot for the terminal, over ssh", art: nil}
+
+  @impl true
+  def start, do: :lobby
 
   @impl true
   def atlas, do: Art.install()
@@ -95,9 +99,21 @@ defmodule ExPilot.Client do
           thrust: [:k, {:mouse, :right}],
           fire: [:" ", :j, {:mouse, :left}],
           shield: [:left_shift, :i]
+        }),
+      wasd_arrows:
+        Elixir.Map.merge(@item_keys, %{
+          turn_left: [:a, :left],
+          turn_right: [:d, :right],
+          thrust: [:w, :up, {:mouse, :right}],
+          fire: [:" ", :f, {:mouse, :left}],
+          shield: [:left_shift, :s]
         })
     ]
   end
+
+  @doc "The preset of `keymaps/0` the browser's arena page and the desktop play with: `A`/`D` and the arrows both turn."
+  @spec keyboard_preset() :: :wasd_arrows
+  def keyboard_preset, do: :wasd_arrows
 
   @impl true
   def toggles, do: []
@@ -119,7 +135,7 @@ defmodule ExPilot.Client do
   def steering, do: [:turn_left, :turn_right]
 
   @impl true
-  def outcome(%{wire: _} = view), do: Link.World.outcome(view)
+  def outcome(%{remote: _} = view), do: Link.World.outcome(view)
   def outcome(view), do: Game.outcome(view)
 
   @doc """
@@ -184,7 +200,9 @@ defmodule ExPilot.Client do
             do:
               remote_arena(
                 arena,
-                {:via, Remote.Worlds, {:url, url, token, arena.id, [topic: "arena"]}}
+                {:via, Remote.Worlds,
+                 {:url, url, token, arena.id,
+                  [topic: "arena", drawer: {Cauldron2D.Net.Drawer, atlas: Art.name()}]}}
               )
 
       {:error, _reason} ->
@@ -196,13 +214,6 @@ defmodule ExPilot.Client do
 
   defp remote_arena(arena, world),
     do: Elixir.Map.merge(arena, %{world: world, kind: arena.kind || Mode.kind(:dogfight)})
-
-  @impl true
-  def map(view) do
-    arena = Arenas.map(view.arena)
-    {width, height} = Map.size(arena)
-    %{width: width, height: height, wrap?: view.wrap?, cell: &Map.art(arena, &1)}
-  end
 
   @impl true
   def sink(%{pulse_port: port}) when is_integer(port),
@@ -221,7 +232,8 @@ defmodule ExPilot.Client do
   def pages(props), do: [LeadersPage.page() | SoundPage.pages(props)]
 
   @impl true
-  def client_keys, do: %{fps: :m}
+  def client_keys,
+    do: %{fps: :m, turn_left: nil, turn_right: nil, projection: nil, pause: nil}
 
   @impl true
   def home, do: :expilot
@@ -243,7 +255,7 @@ defmodule ExPilot.Client do
   def guide, do: Guide.sections()
 
   @impl true
-  def scene(%{wire: _} = view), do: Link.World.scene(view, :ex_pilot)
+  def scene(%{remote: _} = view), do: RemoteScene.scene(view)
 
   def scene(view) do
     arena = Arenas.map(view.arena)
@@ -345,7 +357,8 @@ defmodule ExPilot.Client do
   @column_width 30
 
   @impl true
-  def hud(%{wire: _} = view), do: %{left: Link.World.hud(view), width: @column_width, bottom: []}
+  def hud(%{remote: _} = view),
+    do: %{left: Link.World.hud(view), width: @column_width, bottom: []}
 
   def hud(view) do
     parts = hud_parts(view)
@@ -412,7 +425,7 @@ defmodule ExPilot.Client do
 
     style =
       if is_atom(fg) and fg != nil,
-        do: %{style | fg: Elixir.Map.get(@colours, fg, @colours.white)},
+        do: %{style | fg: Elixir.Map.get(@colors, fg, @colors.white)},
         else: style
 
     [{text, style}]
@@ -442,15 +455,15 @@ defmodule ExPilot.Client do
     carried =
       me.items |> Enum.sort() |> Enum.map(fn {kind, count} -> label("#{kind} #{count}") end)
 
-    armour = if me.armour > 0, do: [label("armour #{me.armour}")], else: []
+    armor = if me.armor > 0, do: [label("armor #{me.armor}")], else: []
 
     missile =
       if Elixir.Map.has_key?(me.items, :missile),
         do: [label("missile: #{me.missile}", style: %{fg: :yellow})],
         else: []
 
-    none = if carried == [] and armour == [], do: [label("none", style: %{fg: :dim})], else: []
-    [label("items", style: %{bold: true}) | armour ++ missile ++ carried ++ none]
+    none = if carried == [] and armor == [], do: [label("none", style: %{fg: :dim})], else: []
+    [label("items", style: %{bold: true}) | armor ++ missile ++ carried ++ none]
   end
 
   defp message_rows(view) do
@@ -509,7 +522,7 @@ defmodule ExPilot.Client do
       )
 
   @impl true
-  def listener(%{wire: _}), do: nil
+  def listener(%{remote: _}), do: nil
   def listener(%{focus: focus}), do: focus
 
   @impl true
@@ -519,6 +532,6 @@ defmodule ExPilot.Client do
   def music, do: Music.pieces()
 
   @impl true
-  def cue(%{wire: _}, _screen), do: nil
+  def cue(%{remote: _}, _screen), do: nil
   def cue(view, screen), do: Music.cue(view, screen)
 end

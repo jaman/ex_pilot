@@ -113,7 +113,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: 0.02em; }
 .page-head h1 { font-size: 22px; }
 .page-head p { margin: 0; }
 
-.centre {
+.center {
   min-height: 100vh;
   display: grid;
   place-items: center;

@@ -186,7 +186,7 @@ defmodule ExPilot.Duels do
   end
 
   defp fought?(arena) do
-    Arenas.running?(arena) and Cauldron2D.World.players(Arenas.world_name(arena)) != []
+    Arenas.running?(arena) and Cauldron.World.players(Arenas.world_name(arena)) != []
   end
 
   defp changed, do: Phoenix.PubSub.broadcast(ExPilot.Web.PubSub, "duels", {:duels, :changed})

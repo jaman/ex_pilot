@@ -166,11 +166,13 @@ defmodule ExPilot.Web.SettingsLive do
         <dl class="keys-list">
           <dt><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></dt><dd>turn — the pointer steers too</dd>
           <dt><kbd>W</kbd> <kbd>↑</kbd> or the right button</dt><dd>thrust</dd>
-          <dt><kbd>space</kbd> or the left button</dt><dd>fire</dd>
+          <dt><kbd>space</kbd> <kbd>F</kbd> or the left button</dt><dd>fire</dd>
           <dt><kbd>S</kbd> <kbd>shift</kbd></dt><dd>shield</dd>
 
           <dt><kbd>enter</kbd></dt><dd>next ship when watching</dd>
           <dt><kbd>+</kbd><kbd>−</kbd> <kbd>0</kbd></dt><dd>zoom, and back</dd>
+          <dt><kbd>esc</kbd> <kbd>Q</kbd></dt><dd>back to the arenas</dd>
+          <dt><kbd>tab</kbd></dt><dd>these settings</dd>
         </dl>
         <p class="hint">Sound plays in the page.</p>
       </section>

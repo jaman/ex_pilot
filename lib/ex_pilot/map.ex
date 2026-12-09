@@ -1,7 +1,7 @@
 defmodule ExPilot.Map do
   @moduledoc """
   A classic XPilot map read for play: the block legend, the features on it, and the
-  options ExPilot honours.
+  options ExPilot honors.
 
       {:ok, arena} = ExPilot.Map.parse_file("priv/maps/dogfight.map.gz")
       ExPilot.Map.grid(arena).({12, 7})
@@ -390,14 +390,14 @@ defmodule ExPilot.Map do
 
   defp frames(arena), do: max(1, option(arena, :framespersecond))
 
-  @doc "An option ExPilot honours, converted, with XPilot's default when the map is silent."
+  @doc "An option ExPilot honors, converted, with XPilot's default when the map is silent."
   @spec option(t(), atom()) :: term()
   def option(%__MODULE__{map: map}, name) do
     {type, default} = Map.fetch!(@defaults, name)
     TileMap.option(map, Atom.to_string(name), type, default)
   end
 
-  @doc "The `gravitypoint` option, `\"x,y\"` in blocks, as the centre of that block."
+  @doc "The `gravitypoint` option, `\"x,y\"` in blocks, as the center of that block."
   @spec gravity_point(t()) :: {float(), float()}
   def gravity_point(%__MODULE__{} = arena) do
     case arena

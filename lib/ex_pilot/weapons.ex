@@ -115,9 +115,9 @@ defmodule ExPilot.Weapons do
     trace(from, {dx, dy}, @laser_step, others, grid, from)
   end
 
-  defp trace({fx, fy} = from, {dx, dy} = dir, travelled, ships, grid, at)
-       when travelled <= @laser_range do
-    next = {fx + dx * travelled, fy + dy * travelled}
+  defp trace({fx, fy} = from, {dx, dy} = dir, traveled, ships, grid, at)
+       when traveled <= @laser_range do
+    next = {fx + dx * traveled, fy + dy * traveled}
 
     cond do
       Collision.inside?(grid, next) ->
@@ -130,9 +130,9 @@ defmodule ExPilot.Weapons do
         {from, next, hit}
 
       true ->
-        trace(from, dir, travelled + @laser_step, ships, grid, next)
+        trace(from, dir, traveled + @laser_step, ships, grid, next)
     end
   end
 
-  defp trace(from, _dir, _travelled, _ships, _grid, at), do: {from, at, nil}
+  defp trace(from, _dir, _traveled, _ships, _grid, at), do: {from, at, nil}
 end

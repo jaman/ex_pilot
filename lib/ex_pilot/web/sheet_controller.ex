@@ -3,12 +3,12 @@ defmodule ExPilot.Web.SheetController do
 
   use Phoenix.Controller, formats: [:html]
 
-  alias Cauldron2D.Net.Sheet
+  alias Cauldron2D.Net.Atlas
 
   import Plug.Conn
 
   def png(conn, params) do
-    sheet = Sheet.cached(ExPilot.Client.atlas())
+    sheet = Atlas.cached(ExPilot.Client.atlas())
 
     conn
     |> put_resp_content_type("image/png")

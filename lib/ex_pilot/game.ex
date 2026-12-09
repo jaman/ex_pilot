@@ -1,6 +1,6 @@
 defmodule ExPilot.Game do
   @moduledoc """
-  The rules of ExPilot as one pure value, run by `Cauldron2D.World`.
+  The rules of ExPilot as one pure value, run by `Cauldron.World`.
 
   Ships turn, thrust, fire and shield on held actions — thrust as hard as the input's
   `strength` says, its exhaust as long; gravity from the map and its
@@ -11,7 +11,7 @@ defmodule ExPilot.Game do
   them — `cannonpoints` to the shooter whose score is under `cannonmaxscore`, the
   cannon back after `cannondeadtime` frames; a ship that touches a cannon kills it and
   is smashed unless it has both its shield and an emergency shield up, in which case it
-  takes the points; a shot kills an unshielded ship it meets unless armour
+  takes the points; a shot kills an unshielded ship it meets unless armor
   takes it; two ships that meet crash unless shielded, and shielded ships bounce apart.
   A ship whose tank has been empty for ten seconds, flying or sitting on its base, is
   lost as if it had crashed. A dead ship comes back on its base a few seconds later;
@@ -24,7 +24,7 @@ defmodule ExPilot.Game do
 
   The numbers are XPilot's, per frame at the map's `framespersecond` (`ExPilot.Map`).
   A ship thrusts with power 55 over its mass — the map's `shipmass` plus 0.005 a unit
-  of fuel and a fourteenth of it per armour — and no faster than 65 pixels a frame.
+  of fuel and a fourteenth of it per armor — and no faster than 65 pixels a frame.
   Thrust burns `power × 0.0008` a frame, a shield 0.2 a frame and a shot 0.2; a shot a
   shield takes costs 25, a laser 100, a missile or mine 120, and meeting another shielded
   ship 100 each; an unshielded bounce off a wall costs by speed and mass, scaled by
@@ -84,9 +84,11 @@ defmodule ExPilot.Game do
   on their base with their lives, scores kept.
   """
 
-  @behaviour Cauldron2D.Game
+  @behaviour Cauldron.Game
 
-  alias Cauldron2D.{Body, Collision, Particles, Rng}
+  alias Cauldron.Rng
+
+  alias Cauldron2D.{Body, Collision, Particles}
   alias Cauldron2D.Collision.Buckets
   alias ExPilot.{Ball, Gear, Items, Race, Ship, Targets, Weapons}
   alias ExPilot.Map, as: Arena
@@ -127,7 +129,7 @@ defmodule ExPilot.Game do
   @missile_hit_fuel 120.0
   @crash_fuel 100.0
   @fuel_mass 0.005
-  @armour_mass_share 14
+  @armor_mass_share 14
   @refuel_rate 5.0
   @station_fuel 500.0
   @station_regeneration 0.06
@@ -318,7 +320,7 @@ defmodule ExPilot.Game do
            game
            | watchers:
                Map.put(game.watchers, id, %{
-                 focus: centre(game),
+                 focus: center(game),
                  held: MapSet.new(),
                  watching: nil
                })
@@ -363,7 +365,7 @@ defmodule ExPilot.Game do
   defp name_of(id) when is_atom(id), do: Atom.to_string(id)
   defp name_of(id), do: inspect(id)
 
-  defp centre(%__MODULE__{arena: arena}) do
+  defp center(%__MODULE__{arena: arena}) do
     {w, h} = Arena.size(arena)
     {w / 2, h / 2}
   end
@@ -772,7 +774,7 @@ defmodule ExPilot.Game do
         {id, spawned(Ship.new_round(ship, game.settings.lives), game)}
       end)
 
-    %{game | ships: ships, round_over_in: nil} |> emit({:round, centre(game)})
+    %{game | ships: ships, round_over_in: nil} |> emit({:round, center(game)})
   end
 
   defp standing(%{settings: %{teamplay?: true}} = game) do
@@ -979,7 +981,7 @@ defmodule ExPilot.Game do
 
   defp mass(ship, game) do
     empty = game.settings.ship_mass
-    empty + @fuel_mass * ship.fuel + ship.armour * empty / @armour_mass_share
+    empty + @fuel_mass * ship.fuel + ship.armor * empty / @armor_mass_share
   end
 
   defp exhaust(game, ship) do
@@ -1362,8 +1364,8 @@ defmodule ExPilot.Game do
   defp live_cannons(game), do: Enum.filter(game.cannons, &(&1.dead_until == nil))
 
   defp cannon_dies(game, %{pos: {cx, cy} = pos} = cannon, killer) do
-    centre = {cx + 0.5, cy + 0.5}
-    {debris, rng} = debris(game.rng, centre, 30)
+    center = {cx + 0.5, cy + 0.5}
+    {debris, rng} = debris(game.rng, center, 30)
     dead = %{cannon | dead_until: game.time + game.settings.cannon_dead_time}
 
     %{
@@ -1372,7 +1374,7 @@ defmodule ExPilot.Game do
         particles: Particles.spawn(game.particles, debris),
         cannons: Enum.map(game.cannons, &if(&1.pos == pos, do: dead, else: &1))
     }
-    |> emit({:cannon_destroyed, centre})
+    |> emit({:cannon_destroyed, center})
     |> cannon_credited(killer)
   end
 
@@ -1512,7 +1514,7 @@ defmodule ExPilot.Game do
       untouchable?(victim, game) -> game
       Gear.shielded?(victim, game.time) -> shield_struck(game, victim, pos, kind)
       deflects?(victim, game, owner) -> emit(game, {:bounce, pos})
-      victim.armour > 0 -> armour_struck(game, victim, pos)
+      victim.armor > 0 -> armor_struck(game, victim, pos)
       true -> killed(game, owner, victim, pos, kind)
     end
   end
@@ -1533,8 +1535,8 @@ defmodule ExPilot.Game do
       (not game.settings.killing? and not match?({:cannon, _}, owner))
   end
 
-  defp armour_struck(game, victim, pos) do
-    %{game | ships: Map.put(game.ships, victim.id, %{victim | armour: victim.armour - 1})}
+  defp armor_struck(game, victim, pos) do
+    %{game | ships: Map.put(game.ships, victim.id, %{victim | armor: victim.armor - 1})}
     |> emit({:bounce, pos})
   end
 
@@ -1677,7 +1679,7 @@ defmodule ExPilot.Game do
 
   defp focus_of(_game, _id, _me, %{body: %{pos: pos}}), do: pos
   defp focus_of(_game, _id, %{body: %{pos: pos}}, nil), do: pos
-  defp focus_of(game, id, nil, nil), do: Map.get(game.watchers, id, %{focus: centre(game)}).focus
+  defp focus_of(game, id, nil, nil), do: Map.get(game.watchers, id, %{focus: center(game)}).focus
 
   defp others_out?(_game, _id, nil), do: false
 
@@ -1814,7 +1816,7 @@ defmodule ExPilot.Game do
       kills: ship.tally.kills,
       deaths: ship.tally.deaths,
       items: ship.items,
-      armour: ship.armour,
+      armor: ship.armor,
       missile: ship.missile,
       epitaph: epitaph_of(ship, time)
     })

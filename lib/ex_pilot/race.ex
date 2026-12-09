@@ -13,7 +13,7 @@ defmodule ExPilot.Race do
 
   @reach 1.5
 
-  @doc "The ship after this tick: its next checkpoint, laps and whether it has finished. A checkpoint is passed within `reach` tiles of its centre."
+  @doc "The ship after this tick: its next checkpoint, laps and whether it has finished. A checkpoint is passed within `reach` tiles of its center."
   @spec pass(Ship.t(), [{integer(), integer()}], pos_integer(), float()) :: Ship.t()
   def pass(ship, checkpoints, laps, reach \\ @reach)
   def pass(%Ship{} = ship, [], _laps, _reach), do: ship

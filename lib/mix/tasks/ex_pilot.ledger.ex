@@ -28,16 +28,16 @@ defmodule Mix.Tasks.ExPilot.Ledger do
     Mix.Task.run("app.config")
     path = Application.get_env(:ex_pilot, :ledger, ExPilot.Ledger.path())
 
-    with nil <- Cauldron2D.Ledger.holder(path),
+    with nil <- Cauldron.Ledger.holder(path),
          {:ok, _ledger} <-
-           Cauldron2D.Ledger.start_link(
+           Cauldron.Ledger.start_link(
              name: ExPilot.Ledger,
              path: path,
              metrics: ExPilot.Ledger.metrics_spec()
            ),
          {:ok, gone} <- ExPilot.Ledger.forget(pattern) do
       Mix.shell().info(
-        "forgot #{gone} results of #{pattern}; #{Cauldron2D.Ledger.count(ExPilot.Ledger)} remain"
+        "forgot #{gone} results of #{pattern}; #{Cauldron.Ledger.count(ExPilot.Ledger)} remain"
       )
     else
       pid when is_integer(pid) ->

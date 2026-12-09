@@ -1,6 +1,6 @@
 defmodule ExPilot.Ledger do
   @moduledoc """
-  ExPilot's results in `Cauldron2D.Ledger`, kept at
+  ExPilot's results in `Cauldron.Ledger`, kept at
   `$XDG_DATA_HOME/expilot/ledger.dets` beside the accounts, with the metrics its boards
   rank by: kills, kills a death, rounds won, the best streak of kills without dying,
   the longest contact (seconds alive with an enemy within thirty tiles) and laps.
@@ -15,7 +15,7 @@ defmodule ExPilot.Ledger do
   forgets results from the command line, on a ledger no server holds.
   """
 
-  alias Cauldron2D.{Ledger, Paths}
+  alias Cauldron.{Ledger, Paths}
 
   @metrics [
     kills: {:sum, :kills},
@@ -40,7 +40,7 @@ defmodule ExPilot.Ledger do
     )
   end
 
-  @doc "The metrics as `Cauldron2D.Ledger` is started with them."
+  @doc "The metrics as `Cauldron.Ledger` is started with them."
   @spec metrics_spec() :: keyword()
   def metrics_spec, do: @metrics
 

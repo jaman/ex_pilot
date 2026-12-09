@@ -1,6 +1,6 @@
 defmodule ExPilot.Web.ApiController do
   @moduledoc """
-  ExPilot's own API beside `Cauldron2D.Net.Api` (which serves the token, the arenas,
+  ExPilot's own API beside `Cauldron.Net.Api` (which serves the token, the arenas,
   the stats and the leaders under `/api`): the duels (`GET /api/duels`; `POST
   /api/duel` with a `token`, `to`, `arena` and `first_to` to challenge someone; `POST
   /api/duel/cancel` with a `token` and the duel's `id` to decline or withdraw it).

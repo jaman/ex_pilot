@@ -1,10 +1,9 @@
 defmodule ExPilot.ClientTest do
   use ExUnit.Case, async: true
 
-  alias Cauldron2D.Input.Pad
+  alias Cauldron.Client.Stage
+  alias Cauldron.Input.Pad
   alias ExPilot.Client
-  alias ExPilot.Web.ArenaLive
-  alias ExPilot.Wx.Keys
 
   test "the padmap binds the ship to a controller in the Xbox layout, every control to an action of the game's" do
     padmap = Client.padmap(%{username: "nobody"})
@@ -43,14 +42,15 @@ defmodule ExPilot.ClientTest do
     assert wasd.thrust == [:w, {:mouse, :right}]
     assert wasd.shield == [:left_shift, :s]
 
-    browser = ArenaLive.keymap()
-    assert browser["KeyW"] == "thrust"
-    assert browser["KeyS"] == "shield"
-    assert browser["ShiftLeft"] == "shield"
-    assert browser["ArrowUp"] == "thrust"
+    keyboard = Keyword.fetch!(Client.keymaps(), Client.keyboard_preset())
+    assert keyboard.thrust == [:w, :up, {:mouse, :right}]
+    assert keyboard.shield == [:left_shift, :s]
+    assert keyboard.turn_left == [:a, :left]
+  end
 
-    desktop = Keys.keymap()
-    assert desktop[?W] == :thrust
-    assert desktop[?S] == :shield
+  test "the gear keys reach the game, not the client's own view keys" do
+    stage = Stage.new(Client, %{sfx: 0.0, music: 0.0})
+
+    for key <- [:"[", :"]", :v, :p], do: refute(Stage.takes_key?(stage, key))
   end
 end

@@ -19,10 +19,10 @@ defmodule ExPilot.LedgerTest do
       mode: :race
     }
 
-    :ok = Cauldron2D.Ledger.record(Ledger, "ledgertest", row)
+    :ok = Cauldron.Ledger.record(Ledger, "ledgertest", row)
 
     :ok =
-      Cauldron2D.Ledger.record(Ledger, "ledgertest", %{
+      Cauldron.Ledger.record(Ledger, "ledgertest", %{
         row
         | id: "ledger_ben",
           name: "ben",
@@ -45,7 +45,7 @@ defmodule ExPilot.LedgerTest do
 
     assert [%{name: "ben"}, %{name: "ann"}] = Ledger.board(:all, :contact, arena: "ledgertest")
     assert [] = Ledger.board(:all, :kills, arena: "nowhere")
-    assert Enum.map(Ledger.metrics(), &elem(&1, 0)) == Cauldron2D.Ledger.metrics(Ledger)
+    assert Enum.map(Ledger.metrics(), &elem(&1, 0)) == Cauldron.Ledger.metrics(Ledger)
   end
 
   test "results of names matching a pattern are forgotten, the load tool's among them" do
@@ -64,11 +64,11 @@ defmodule ExPilot.LedgerTest do
       mode: :dogfight
     }
 
-    :ok = Cauldron2D.Ledger.record(Ledger, "forgettest", row)
-    :ok = Cauldron2D.Ledger.record(Ledger, "forgettest", %{row | id: "load_8", name: "load_8"})
+    :ok = Cauldron.Ledger.record(Ledger, "forgettest", row)
+    :ok = Cauldron.Ledger.record(Ledger, "forgettest", %{row | id: "load_8", name: "load_8"})
 
     :ok =
-      Cauldron2D.Ledger.record(Ledger, "forgettest", %{
+      Cauldron.Ledger.record(Ledger, "forgettest", %{
         row
         | id: "ledger_cal",
           name: "cal",

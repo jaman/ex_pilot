@@ -12,7 +12,7 @@ defmodule ExPilot.Web.Assets do
   is the same for the sprite sheet, whose version is a hash of the sheet's PNG.
   """
 
-  alias Cauldron2D.Net.Sheet
+  alias Cauldron2D.Net.Atlas
 
   @doc "The path to `file` in `app`'s `priv/static`, under `at:` (default `/`), with its version."
   @spec path(atom(), String.t(), keyword()) :: String.t()
@@ -25,7 +25,7 @@ defmodule ExPilot.Web.Assets do
   @doc "The path of the sprite sheet, with a version that changes with its pixels."
   @spec sheet_path() :: String.t()
   def sheet_path do
-    sheet = Sheet.cached(ExPilot.Client.atlas())
+    sheet = Atlas.cached(ExPilot.Client.atlas())
 
     "/atlas.png?vsn=" <>
       String.downcase(Integer.to_string(:erlang.phash2(sheet.png, 4_294_967_296), 16))

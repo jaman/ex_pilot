@@ -28,7 +28,7 @@ defmodule ExPilot.Web.Router do
     post("/duel/cancel", ApiController, :cancel)
   end
 
-  forward("/api", Cauldron2D.Net.Api,
+  forward("/api", Cauldron.Net.Api,
     login: &Auth.login/2,
     register: &Auth.register/2,
     token: &Auth.token/1,

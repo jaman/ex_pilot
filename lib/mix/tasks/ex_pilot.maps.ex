@@ -7,7 +7,7 @@ defmodule Mix.Tasks.ExPilot.Maps do
       mix ex_pilot.maps
       mix ex_pilot.maps --into /var/lib/ex_pilot/maps
 
-  The maps are community contributions with no stated licence, which is why they are
+  The maps are community contributions with no stated license, which is why they are
   fetched rather than shipped.
   """
 

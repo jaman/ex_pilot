@@ -7,7 +7,7 @@ defmodule ExPilot.Art do
 
   Tiles are 16 pixels. Walls, half walls, fuel stations (full, low and empty), bases, cannons (and their rubble), wormholes,
   gravity points, treasures and targets are drawn from pictures; ships are the classic
-  outline at 64 headings in each team's colour; shots, sparks and debris are dots.
+  outline at 64 headings in each team's color; shots, sparks and debris are dots.
   """
 
   alias Cauldron2D.Atlas
@@ -17,7 +17,7 @@ defmodule ExPilot.Art do
   @wall_rgb {70, 100, 230}
   @teams [nil, 1, 2, 3, 4]
 
-  @team_colours %{
+  @team_colors %{
     0 => "#e8e8e8",
     1 => "#ff5c5c",
     2 => "#5c9cff",
@@ -68,13 +68,13 @@ defmodule ExPilot.Art do
     atlas = Atlas.fetch(name())
 
     unless Map.has_key?(atlas.entries, {:ship, key, 0}) do
-      colour = team_colour(team)
+      color = team_color(team)
 
       rasters =
         Linocut.Cache.fetch("ex_pilot/shape-#{hash}-#{team_index(team)}", fingerprint(), fn ->
           Linocut.headings(outline, Ship.headings(),
             size: {@tile, @tile},
-            fill: colour,
+            fill: color,
             stroke: "#303030"
           )
         end)
@@ -84,7 +84,7 @@ defmodule ExPilot.Art do
       |> Enum.reduce(atlas, fn {raster, heading}, acc ->
         Atlas.put(acc, {:ship, key, heading}, raster,
           glyph: arrow(heading),
-          color: Linocut.Palette.color(colour) |> Tuple.delete_at(3)
+          color: Linocut.Palette.color(color) |> Tuple.delete_at(3)
         )
       end)
       |> Atlas.install()
@@ -96,7 +96,7 @@ defmodule ExPilot.Art do
   defp team_index(nil), do: 0
   defp team_index(team), do: rem(team - 1, 4) + 1
 
-  defp team_colour(team), do: Map.fetch!(@team_colours, team_index(team))
+  defp team_color(team), do: Map.fetch!(@team_colors, team_index(team))
 
   @doc "The atlas as a value, without installing it."
   @spec build() :: Atlas.t()
@@ -237,7 +237,7 @@ defmodule ExPilot.Art do
     Enum.reduce(@teams, atlas, &put_ship_headings(&2, &1))
   end
 
-  @item_colours %{
+  @item_colors %{
     fuel: "#50e070",
     tank: "#40c0a0",
     ecm: "#c080ff",
@@ -266,10 +266,10 @@ defmodule ExPilot.Art do
   def item(kind), do: {:item, kind}
 
   defp put_items(atlas) do
-    Enum.reduce(@item_colours, atlas, fn {kind, colour}, acc ->
-      {r, g, b, _} = Linocut.Palette.color(colour)
+    Enum.reduce(@item_colors, atlas, fn {kind, color}, acc ->
+      {r, g, b, _} = Linocut.Palette.color(color)
 
-      Atlas.put(acc, {:item, kind}, Linocut.sprite(item_box(), b: colour, x: "#202030"),
+      Atlas.put(acc, {:item, kind}, Linocut.sprite(item_box(), b: color, x: "#202030"),
         glyph: item_glyph(kind),
         color: {r, g, b}
       )
@@ -343,7 +343,7 @@ defmodule ExPilot.Art do
   end
 
   defp put_ship_headings(atlas, team) do
-    colour = team_colour(team)
+    color = team_color(team)
 
     outline = Shipshape.default().outline
 
@@ -351,7 +351,7 @@ defmodule ExPilot.Art do
       Linocut.Cache.fetch("ex_pilot/ship-#{team_index(team)}", fingerprint(), fn ->
         Linocut.headings(outline, Ship.headings(),
           size: {@tile, @tile},
-          fill: colour,
+          fill: color,
           stroke: "#303030"
         )
       end)
@@ -361,14 +361,14 @@ defmodule ExPilot.Art do
     |> Enum.reduce(atlas, fn {raster, heading}, acc ->
       Atlas.put(acc, ship(team, heading), raster,
         glyph: arrow(heading),
-        color: Linocut.Palette.color(colour) |> Tuple.delete_at(3)
+        color: Linocut.Palette.color(color) |> Tuple.delete_at(3)
       )
     end)
   end
 
   defp fingerprint,
     do:
-      :erlang.phash2({Shipshape.default(), @tile, Ship.headings(), @team_colours})
+      :erlang.phash2({Shipshape.default(), @tile, Ship.headings(), @team_colors})
       |> Integer.to_string()
 
   defp arrow(heading) do

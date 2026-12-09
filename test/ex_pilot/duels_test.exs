@@ -1,7 +1,7 @@
 defmodule ExPilot.DuelsTest do
   use ExUnit.Case, async: false
 
-  alias Cauldron2D.Player
+  alias Cauldron.Player
   alias ExPilot.{Arenas, Duels}
 
   @fixture Path.join(__DIR__, "../fixtures/dogfight.map.gz")
@@ -39,7 +39,7 @@ defmodule ExPilot.DuelsTest do
     assert :ok = Player.join(world, "carol", %{username: "carol", spectate: true})
     Player.leave(world, "carol")
     assert Arenas.humans(duel.arena) == []
-    refute Enum.any?(Cauldron2D.World.players(world), &match?({:robot, _}, &1))
+    refute Enum.any?(Cauldron.World.players(world), &match?({:robot, _}, &1))
 
     task =
       Task.async(fn ->
@@ -52,7 +52,7 @@ defmodule ExPilot.DuelsTest do
       end)
 
     Process.sleep(100)
-    assert %{mode: :duel} = ExPilot.Game.view(Cauldron2D.World.snapshot(world), "alice")
+    assert %{mode: :duel} = ExPilot.Game.view(Cauldron.World.snapshot(world), "alice")
     ExPilot.Duels.result(Duels, duel.arena, %{won?: true, name: "alice", mode: :duel})
     assert_receive {:duels, :changed}, 500
     assert %{winner: "alice", ended: :won} = Enum.find(Duels.list(), &(&1.id == duel.id))

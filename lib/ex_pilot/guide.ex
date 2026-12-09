@@ -126,7 +126,7 @@ defmodule ExPilot.Guide do
        [
          item(:fuel, "Fuel pack", "Adds 500 to 1011 to the tank on the spot."),
          item(:tank, "Tank", "A bigger tank: a third more capacity, and it comes full."),
-         item(:armor, "Armour", "A layer that takes one hit that would have killed you."),
+         item(:armor, "Armor", "A layer that takes one hit that would have killed you."),
          item(
            :ecm,
            "ECM",

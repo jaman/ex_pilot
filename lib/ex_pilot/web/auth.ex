@@ -10,8 +10,8 @@ defmodule ExPilot.Web.Auth do
 
   import Phoenix.Component, only: [assign: 3]
 
+  alias Cauldron.Sessions
   alias Cauldron2D.Drafter.Client.Settings
-  alias Cauldron2D.Sessions
   alias Drafter.Accounts
   alias ExPilot.{Padmap, Shipshape}
   alias ExPilot.Web.Endpoint
@@ -160,7 +160,7 @@ defmodule ExPilot.Web.Auth do
   def reset_padmap(username),
     do: Accounts.put_props(ExPilot.Accounts, username, %{padmap: nil})
 
-  @doc "What `Cauldron2D.Net.Socket` asks of the connect params: the token's pilot and their sound levels for the kind of client."
+  @doc "What `Cauldron.Net.Socket` asks of the connect params: the token's pilot and their sound levels for the kind of client."
   @spec connect(map()) :: {:ok, %{username: String.t(), settings: map()}} | :error
   def connect(%{"token" => token} = params) do
     case verify(token) do
@@ -209,7 +209,7 @@ defmodule ExPilot.Web.Auth do
 
   @doc """
   The `on_mount` hooks of the pages: `:require` puts the session's username and whether
-  they are an admin in the socket, lists the page in `Cauldron2D.Sessions` under the
+  they are an admin in the socket, lists the page in `Cauldron.Sessions` under the
   kind of client, or sends a stranger back to the login; `:admin` also turns away a
   player who is not an admin, to the lobby.
   """

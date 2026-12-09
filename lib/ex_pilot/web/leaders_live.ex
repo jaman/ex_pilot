@@ -94,6 +94,6 @@ defmodule ExPilot.Web.LeadersLive do
   end
 
   @doc "A metric's name for a heading."
-  @spec metric_name(Cauldron2D.Ledger.metric()) :: String.t()
+  @spec metric_name(Cauldron.Ledger.metric()) :: String.t()
   def metric_name(metric), do: Keyword.fetch!(@metrics, metric)
 end

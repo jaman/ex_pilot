@@ -25,11 +25,11 @@ defmodule ExPilot.Wx do
   quit. Connect: `←`/`→` where, `↑`/`↓` or `Tab` field, typing fills the field in,
   `Enter` the chosen action (or the next field), `Esc` title. Lobby: `↑`/`↓`,
   `PgUp`/`PgDn`, `Home`/`End`, `Enter` join, `w` watch, `t` team, `s` settings, `r`
-  refresh, `c` connect elsewhere, `Esc` title. Arena: the game's keys, `+`/`-` or the
-  wheel zoom the view in and out — out as far as the whole arena — and `0` puts it
-  back; watching, the arrows or a drag pan it, the wheel zooms about the pointer and
-  `0` recentres it; `m` shows the frames and draws a second in the corner and hides them again, `Tab` the settings
-  with the ship left where it is, `Esc` or `q` leaves for the lobby.
+  refresh, `c` connect elsewhere, `Esc` title. Arena: the keys of
+  `ExPilot.Client.keyboard_preset/0`, read by the world's session with the client's
+  own (`Cauldron.Client.Stage`): `+`/`-` or the wheel zoom the view in and out — out
+  as far as the whole arena — and `0` puts it back, `Tab` the settings with the ship
+  left where it is, `Esc` or `q` leaves for the lobby.
   Settings: `↑`/`↓` choose, `←`/`→` change a level, the switch or the ship (a preset of
   `ExPilot.Shipshape`, kept in the player's shipshape file for the arenas this program
   runs; a server's arenas fly the account's), `Enter` the switch or the next ship, `Esc`
@@ -46,13 +46,13 @@ defmodule ExPilot.Wx do
 
   @behaviour :wx_object
 
-  alias Cauldron2D.Beacon
+  alias Cauldron.Beacon
+  alias Cauldron.Net.Remote
+  alias Cauldron.World.Presence
   alias Cauldron2D.Drafter.Client.Settings
-  alias Cauldron2D.Net.Remote
-  alias Cauldron2D.World.Presence
   alias Cauldron2D.Wx.{Const, Text, View}
-  alias ExPilot.{Arenas, Server, Shipshape}
-  alias ExPilot.Wx.{Keys, Screens}
+  alias ExPilot.{Arenas, Client, Server, Shipshape}
+  alias ExPilot.Wx.Screens
 
   require Record
 
@@ -119,8 +119,6 @@ defmodule ExPilot.Wx do
 
     arena =
       View.new(frame,
-        keymap: Keys.keymap(),
-        steering: Keys.steering(),
         size: {960, 640},
         scale: 2,
         hud: :right,
@@ -129,7 +127,8 @@ defmodule ExPilot.Wx do
         on_over: fn over -> send(me, {:arena, :over, over}) end,
         on_closed: fn reason -> send(me, {:arena, :closed, reason}) end,
         on_refused: fn reason -> send(me, {:arena, :refused, reason}) end,
-        on_key: fn code -> send(me, {:arena, :key, code}) end
+        on_go: fn to -> send(me, {:arena, :go, to}) end,
+        controllers: false
       )
 
     :wxSizer.add(sizer, Text.window(text), proportion: 1, flag: Const.expand())
@@ -150,7 +149,7 @@ defmodule ExPilot.Wx do
       arena: arena,
       overrides: overrides,
       name: name,
-      settings: Settings.load(ExPilot.Client, name, %{}, kind: :desktop),
+      settings: Settings.load(Client, name, %{}, kind: :desktop),
       ship: Shipshape.read_file(name),
       setting: 0,
       leaders: %{period: :day, metric: :kills, board: []},
@@ -174,7 +173,6 @@ defmodule ExPilot.Wx do
       session: nil,
       chosen: nil,
       summary: nil,
-      stats?: false,
       server: nil,
       serve_fields:
         fields(
@@ -252,7 +250,7 @@ defmodule ExPilot.Wx do
   end
 
   defp draw(state) do
-    labelled = fn fields ->
+    labeled = fn fields ->
       Enum.map(fields, fn {key, value, secret?} ->
         {key |> Atom.to_string() |> String.replace("_", " "), value, secret?}
       end)
@@ -261,7 +259,7 @@ defmodule ExPilot.Wx do
     Text.show(
       state.text,
       Screens.draw(
-        %{state | fields: labelled.(state.fields), serve_fields: labelled.(state.serve_fields)},
+        %{state | fields: labeled.(state.fields), serve_fields: labeled.(state.serve_fields)},
         Text.size(state.text)
       )
     )
@@ -293,14 +291,14 @@ defmodule ExPilot.Wx do
      |> draw()}
   end
 
-  def handle_info({:arena, :key, code}, %{screen: :arena} = state) do
-    case code do
-      c when c in [@escape, ?Q] -> {:noreply, to_lobby(state)}
-      @tab -> {:noreply, to_settings(state, :arena)}
-      ?M -> {:noreply, toggle_stats(state)}
-      _ -> {:noreply, state}
-    end
-  end
+  def handle_info({:arena, :go, :lobby}, %{screen: :arena} = state),
+    do: {:noreply, to_lobby(state)}
+
+  def handle_info({:arena, :go, :settings}, %{screen: :arena} = state),
+    do: {:noreply, to_settings(state, :arena)}
+
+  def handle_info({:arena, :go, :title}, %{screen: :arena} = state),
+    do: {:noreply, to_title(state)}
 
   def handle_info({:arena, :closed, reason}, state) when in_arena?(state),
     do: {:noreply, to_lobby(%{state | status: "The connection ended: #{inspect(reason)}"})}
@@ -605,7 +603,7 @@ defmodule ExPilot.Wx do
   defp arenas(%{where: :url, url: url}), do: Remote.worlds(url <> "/api")
 
   defp arenas(%{where: :node, node: node}),
-    do: {:ok, ExPilot.Client.worlds(%{source: {:node, node}})}
+    do: {:ok, Client.worlds(%{source: {:node, node}})}
 
   defp arenas(%{where: :app}), do: {:ok, Arenas.list()}
 
@@ -634,7 +632,7 @@ defmodule ExPilot.Wx do
 
   defp fly(%{chosen: {arena, props}} = state) do
     case link(state.session, arena, props) do
-      {:ok, link} -> to_arena(state, link)
+      {:ok, link} -> to_arena(state, link, watching: Map.get(props, :spectate, false) == true)
       {:error, message} -> to_lobby(%{state | status: message})
     end
   end
@@ -645,24 +643,28 @@ defmodule ExPilot.Wx do
       url: url,
       token: token,
       topic: "arena:" <> arena.name,
-      params: Map.new(props, fn {key, value} -> {Atom.to_string(key), value} end)}}
+      atlas: Client.atlas(),
+      params:
+        props
+        |> Map.new(fn {key, value} -> {Atom.to_string(key), value} end)
+        |> Map.put("preset", Atom.to_string(Client.keyboard_preset()))}}
   end
 
   defp link(%{where: :node, node: node, name: name}, arena, props) do
-    with {:ok, world} <- Remote.node_world(node, arena.id) do
-      {:ok,
-       {:local,
-        game: ExPilot.Client, world: world, name: name, props: Map.put(props, :username, name)}}
-    end
+    with {:ok, world} <- Remote.node_world(node, arena.id),
+         do: {:ok, {:local, local_link(world, name, props)}}
   end
 
-  defp link(%{where: :app, name: name}, arena, props) do
-    {:ok,
-     {:local,
-      game: ExPilot.Client,
-      world: Arenas.world_name(String.to_atom(arena.name)),
+  defp link(%{where: :app, name: name}, arena, props),
+    do: {:ok, {:local, local_link(Arenas.world_name(String.to_atom(arena.name)), name, props)}}
+
+  defp local_link(world, name, props) do
+    [
+      game: Client,
+      world: world,
       name: name,
-      props: Map.put(props, :username, name)}}
+      props: Map.merge(props, %{username: name, settings: %{preset: Client.keyboard_preset()}})
+    ]
   end
 
   defp change(state, delta) do
@@ -674,7 +676,7 @@ defmodule ExPilot.Wx do
   end
 
   defp change_settings(state, settings) do
-    Settings.save(settings, ExPilot.Client, state.name, nil, kind: :desktop)
+    Settings.save(settings, Client, state.name, nil, kind: :desktop)
     %{state | settings: settings} |> apply_settings() |> draw()
   end
 
@@ -690,13 +692,8 @@ defmodule ExPilot.Wx do
 
   defp apply_settings(%{settings: settings} = state) do
     View.levels(state.arena, settings.sfx, settings.music)
-    View.pointer(state.arena, settings.pointer)
+    View.configure(state.arena, %{preset: Client.keyboard_preset(), pointer: settings.pointer})
     state
-  end
-
-  defp toggle_stats(state) do
-    View.show_stats(state.arena, not state.stats?)
-    %{state | stats?: not state.stats?}
   end
 
   defp step(choices, current, delta) do
@@ -756,8 +753,8 @@ defmodule ExPilot.Wx do
   defp to_lobby(state),
     do: state |> leave_arena() |> Map.put(:screen, :lobby) |> show_text() |> refresh()
 
-  defp to_arena(state, link) do
-    :ok = View.join(state.arena, link)
+  defp to_arena(state, link, join_opts) do
+    :ok = View.join(state.arena, link, join_opts)
     state |> apply_settings() |> show_arena()
   end
 

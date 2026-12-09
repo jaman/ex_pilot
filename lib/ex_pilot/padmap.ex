@@ -8,7 +8,7 @@ defmodule ExPilot.Padmap do
       # => {:ok, [{:axis, :left_x, :neg}, {:axis, :right_trigger, :pos}]}
       ExPilot.Padmap.merge(%{fire: [:x]})                 # the default with `fire` on X
 
-  Controls are `Cauldron2D.Input.Pad`'s, in the Xbox layout whatever the hardware: a
+  Controls are `Cauldron.Input.Pad`'s, in the Xbox layout whatever the hardware: a
   button by its `Gamepad.Wire` name (`a`, `b`, `x`, `y`, `left_bumper`, `right_bumper`,
   `back`, `start`, `guide`, `left_stick`, `right_stick`, `dpad_up`, `dpad_down`,
   `dpad_left`, `dpad_right`), an axis (`left_x`, `left_y`, `right_x`, `right_y`,
@@ -27,7 +27,7 @@ defmodule ExPilot.Padmap do
   `Back` the emergency thrust; `A` or `Start` picks the next ship when watching.
   """
 
-  alias Cauldron2D.Input.Pad
+  alias Cauldron.Input.Pad
   alias ExPilot.Gear
   alias Gamepad.Wire
 

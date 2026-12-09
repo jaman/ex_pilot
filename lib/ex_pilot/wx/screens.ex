@@ -6,7 +6,7 @@ defmodule ExPilot.Wx.Screens do
 
       ExPilot.Wx.Screens.draw(state, {width, height})
 
-  An item is `{x, y, text, colour, size, action}`, `x` a left edge or `{:centre, x}`,
+  An item is `{x, y, text, color, size, action}`, `x` a left edge or `{:center, x}`,
   `size` one of `:small`, `:normal`, `:big`, `:title`, and `action` what a click on the
   item does — `{:key, code}` as if that key went down, `{:row, index}`, `{:where, index}`,
   `{:field, index}`, `{:choose, index}`, `{:setting, index}`, `{:step, index, -1 | 1}`,
@@ -15,7 +15,7 @@ defmodule ExPilot.Wx.Screens do
   """
 
   @type item ::
-          {integer() | {:centre, integer()}, integer(), String.t(), {byte(), byte(), byte()},
+          {integer() | {:center, integer()}, integer(), String.t(), {byte(), byte(), byte()},
            :small | :normal | :big | :title, term()}
 
   @text {228, 231, 243}
@@ -44,8 +44,8 @@ defmodule ExPilot.Wx.Screens do
   @spec window() :: pos_integer()
   def window, do: @window
 
-  @doc "The leaders screen's periods, in order, as `Cauldron2D.Ledger` names them with their titles."
-  @spec periods() :: [{Cauldron2D.Ledger.period(), String.t()}]
+  @doc "The leaders screen's periods, in order, as `Cauldron.Ledger` names them with their titles."
+  @spec periods() :: [{Cauldron.Ledger.period(), String.t()}]
   def periods, do: [day: "today", week: "this week", all: "all time"]
 
   @doc "The leaders screen's metrics, in order, with their titles: `ExPilot.Ledger.metrics/0`."
@@ -68,26 +68,26 @@ defmodule ExPilot.Wx.Screens do
     {"", "C cloak  E ecm  R transporter  G tractor"},
     {"", "B pressor  X deflector  P phasing  U hyperjump"},
     {"", "[ ] emergency shield, thrust  O autopilot  V connector"},
-    {"view", "+ −  wheel zoom   0 back   M frames a second"},
+    {"view", "+ −  wheel zoom   0 back"},
     {"", "Tab settings   Esc or Q leaves for the lobby"}
   ]
 
   defp title(%{title: %{name: name} = info} = state, {width, height}) do
-    centre = div(width, 2)
+    center = div(width, 2)
     top = div(height, 3)
 
     [
-      {{:centre, centre}, top, name, @cyan, :title, nil},
-      {{:centre, centre}, top + 70, Map.get(info, :tagline, ""), @dim, :normal, nil},
-      {{:centre, centre}, top + 140, "Enter  play", @text, :big, @enter},
-      {{:centre, centre}, top + 140 + (@line + 8), "c  connect to a server or a node", @text,
+      {{:center, center}, top, name, @cyan, :title, nil},
+      {{:center, center}, top + 70, Map.get(info, :tagline, ""), @dim, :normal, nil},
+      {{:center, center}, top + 140, "Enter  play", @text, :big, @enter},
+      {{:center, center}, top + 140 + (@line + 8), "c  connect to a server or a node", @text,
        :big, {:key, ?C}},
-      {{:centre, centre}, top + 140 + 2 * (@line + 8), "l  leaders", @text, :big, {:key, ?L}},
-      {{:centre, centre}, top + 140 + 3 * (@line + 8), "s  settings", @text, :big, {:key, ?S}},
-      {{:centre, centre}, top + 140 + 4 * (@line + 8), "h  host a server", @text, :big,
+      {{:center, center}, top + 140 + 2 * (@line + 8), "l  leaders", @text, :big, {:key, ?L}},
+      {{:center, center}, top + 140 + 3 * (@line + 8), "s  settings", @text, :big, {:key, ?S}},
+      {{:center, center}, top + 140 + 4 * (@line + 8), "h  host a server", @text, :big,
        {:key, ?H}},
-      {{:centre, centre}, top + 140 + 5 * (@line + 8), "q  quit", @text, :big, {:key, ?Q}},
-      {{:centre, centre}, height - 40, Map.get(state, :status, ""), @dim, :small, nil}
+      {{:center, center}, top + 140 + 5 * (@line + 8), "q  quit", @text, :big, {:key, ?Q}},
+      {{:center, center}, height - 40, Map.get(state, :status, ""), @dim, :small, nil}
     ]
   end
 
@@ -142,9 +142,9 @@ defmodule ExPilot.Wx.Screens do
     |> Enum.map(fn {{name, value, secret?}, i} ->
       shown = if secret?, do: String.duplicate("•", String.length(value)), else: value
       cursor = if i == chosen, do: "▏", else: ""
-      colour = if i == chosen, do: @cyan, else: @text
+      color = if i == chosen, do: @cyan, else: @text
 
-      {left, top + i * @line, String.pad_trailing(name, 12) <> shown <> cursor, colour, :normal,
+      {left, top + i * @line, String.pad_trailing(name, 12) <> shown <> cursor, color, :normal,
        {:field, i}}
     end)
   end
@@ -174,13 +174,13 @@ defmodule ExPilot.Wx.Screens do
       |> Enum.flat_map(fn {{arena, index}, row} ->
         y = top + 50 + row * @line
         chosen? = index == state.selected
-        {kind, kind_colour} = kind_of(arena)
+        {kind, kind_color} = kind_of(arena)
         players = Map.get(arena, :players, 0)
 
         [
           {left, y, if(chosen?, do: "▶ ", else: "  ") <> fit(arena.name, 20),
            if(chosen?, do: @cyan, else: @text), :normal, {:row, index}},
-          {left + 260, y, fit(kind, 18), kind_colour, :normal, {:row, index}},
+          {left + 260, y, fit(kind, 18), kind_color, :normal, {:row, index}},
           {left + 470, y, fit(flying(players), 12), if(players > 0, do: @green, else: @dim),
            :normal, {:row, index}},
           {left + 610, y, fit(Map.get(arena, :map, ""), 32), if(chosen?, do: @text, else: @dim),
@@ -241,7 +241,7 @@ defmodule ExPilot.Wx.Screens do
     items ++ [{left, height - 40, Map.get(state, :status, ""), @amber, :small, nil}]
   end
 
-  defp kind_of(%{kind: {text, colour}}), do: {text, colour}
+  defp kind_of(%{kind: {text, color}}), do: {text, color}
   defp kind_of(_arena), do: ExPilot.Mode.kind(:dogfight)
 
   defp chosen_arena(%{arenas: arenas, selected: selected} = state, {_width, height}) do
@@ -412,19 +412,19 @@ defmodule ExPilot.Wx.Screens do
   end
 
   defp summary(%{summary: %{title: title, lines: lines}} = state, {width, height}) do
-    centre = div(width, 2)
+    center = div(width, 2)
     top = div(height, 3)
-    colour = if String.downcase(title) =~ "defeat", do: @red, else: @amber
+    color = if String.downcase(title) =~ "defeat", do: @red, else: @amber
 
-    [{{:centre, centre}, top, title, colour, :title, nil}] ++
+    [{{:center, center}, top, title, color, :title, nil}] ++
       Enum.with_index(lines, fn line, i ->
-        {{:centre, centre}, top + 80 + i * @line, line, @text, :normal, nil}
+        {{:center, center}, top + 80 + i * @line, line, @text, :normal, nil}
       end) ++
       [
-        {{:centre, centre - 200}, height - 70, "Enter  fly again", @dim, :small, @enter},
-        {{:centre, centre}, height - 70, "Esc  arenas", @dim, :small, @escape},
-        {{:centre, centre + 200}, height - 70, "q  title", @dim, :small, {:key, ?Q}},
-        {{:centre, centre}, height - 40, Map.get(state, :status, ""), @amber, :small, nil}
+        {{:center, center - 200}, height - 70, "Enter  fly again", @dim, :small, @enter},
+        {{:center, center}, height - 70, "Esc  arenas", @dim, :small, @escape},
+        {{:center, center + 200}, height - 70, "q  title", @dim, :small, {:key, ?Q}},
+        {{:center, center}, height - 40, Map.get(state, :status, ""), @amber, :small, nil}
       ]
   end
 

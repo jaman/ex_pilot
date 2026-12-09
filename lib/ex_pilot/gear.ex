@@ -12,7 +12,9 @@ defmodule ExPilot.Gear do
   `:hyperjump`, `:emergency_shield`, `:emergency_thrust`, `:autopilot`, `:connector`.
   """
 
-  alias Cauldron2D.{Body, Collision, Rng}
+  alias Cauldron.Rng
+
+  alias Cauldron2D.{Body, Collision}
   alias ExPilot.{Items, Ship, Weapons}
   alias ExPilot.Map, as: Arena
 

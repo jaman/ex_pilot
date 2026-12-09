@@ -12,7 +12,7 @@ defmodule ExPilot.Items do
       ExPilot.Items.spawn(items, arena, rng, dt, options)
   """
 
-  alias Cauldron2D.Rng
+  alias Cauldron.Rng
   alias ExPilot.Map, as: Arena
   alias ExPilot.Ship
 
@@ -121,7 +121,7 @@ defmodule ExPilot.Items do
   Give `ship` what `kind` does.
 
   A fuel pack fills the tank by 500 to 1011, drawn from `rng` (500 without one); a tank
-  adds a third of a full tank to the tank's capacity and fills it; armour adds a layer
+  adds a third of a full tank to the tank's capacity and fills it; armor adds a layer
   that absorbs one shot; every other kind adds one to the ship's count of it.
   """
   @spec pick_up(Ship.t(), kind(), Rng.t()) :: {Ship.t(), Rng.t()}
@@ -144,7 +144,7 @@ defmodule ExPilot.Items do
         items: count(ship.items, :tank)
     }
 
-  def pick_up(%Ship{} = ship, :armor), do: %{ship | armour: ship.armour + 1}
+  def pick_up(%Ship{} = ship, :armor), do: %{ship | armor: ship.armor + 1}
   def pick_up(%Ship{} = ship, kind), do: %{ship | items: count(ship.items, kind)}
 
   defp count(items, kind), do: Map.update(items, kind, 1, &(&1 + 1))
@@ -231,7 +231,7 @@ defmodule ExPilot.Items do
   end
 
   @doc """
-  What a ship leaves on the floor where it died: each of its items and armour layers,
+  What a ship leaves on the floor where it died: each of its items and armor layers,
   with probability `prob`, as an item lying at `pos`.
 
   Returns `{items, rng}` with the dropped items added to `items`.
@@ -241,7 +241,7 @@ defmodule ExPilot.Items do
 
   def drop(items, %Ship{} = ship, prob, rng) do
     carried =
-      for {kind, count} <- Map.put(ship.items, :armor, ship.armour), _ <- 1..count//1, do: kind
+      for {kind, count} <- Map.put(ship.items, :armor, ship.armor), _ <- 1..count//1, do: kind
 
     Enum.reduce(carried, {items, rng}, fn kind, {acc, rng} ->
       {dropped?, rng} = Rng.chance(rng, round(prob * 1000), 1000)

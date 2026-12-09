@@ -1,6 +1,6 @@
 defmodule ExPilot.Robot do
   @moduledoc """
-  A robot's brain for `Cauldron2D.Robot`: a robot joins a world as `{:robot, n}` and
+  A robot's brain for `Cauldron.Robot`: a robot joins a world as `{:robot, n}` and
   flies by its view, deciding every few frames here, the way XPilot's default robots do.
 
   On its base it turns to face away from the wall the base sits on and thrusts off,
@@ -27,7 +27,7 @@ defmodule ExPilot.Robot do
   On an arena whose edges wrap, every position in the view is taken where it lies
   nearest the robot, so it sights, leads and steers across the edges.
 
-  Every robot has a skill, drawn by `Cauldron2D.Robot` between 0.3 and 1.0 unless
+  Every robot has a skill, drawn by `Cauldron.Robot` between 0.3 and 1.0 unless
   given. It is XPilot's `attack` (skill × 99) and `defense` (100 − attack): how often
   the robot takes a lock (`lock/4` acquires one on a third of its decisions, and only
   while `tick mod 100 < attack`), how fast it flies when attacking, and how often it
@@ -37,13 +37,15 @@ defmodule ExPilot.Robot do
   The coarse map is built once per map name and kept, so a map's name must be unique
   among the maps open at once, as the radar's must be.
 
-      Cauldron2D.Robot.start_link(brain: ExPilot.Robot, world: world, number: 1, brain_opts: [arena: :dogfight])
+      Cauldron.Robot.start_link(brain: ExPilot.Robot, world: world, number: 1, brain_opts: [arena: :dogfight])
       ExPilot.Robot.decide(view, grid, 0, skill: 0.6, stations: stations, route: route, tick: tick, lock: :alice, roam: {40.5, 12.5})
   """
 
-  @behaviour Cauldron2D.Robot
+  @behaviour Cauldron.Robot
 
-  alias Cauldron2D.{Collision, Rng}
+  alias Cauldron.Rng
+
+  alias Cauldron2D.Collision
   alias Cauldron2D.Grid.Coarse, as: Route
   alias Cauldron2D.Grid.Coarse.Space
   alias ExPilot.{Arenas, Map, Ship}
@@ -68,17 +70,17 @@ defmodule ExPilot.Robot do
   @default_shot_range 36.0
   @default_unit_speed 12 / 35
 
-  @impl Cauldron2D.Robot
+  @impl Cauldron.Robot
   def init(_opts) do
     {rng, _seed} = Rng.random()
     %{grid: nil, stations: nil, route: nil, burn: 0, lock: nil, roam: nil, rng: rng}
   end
 
-  @impl Cauldron2D.Robot
+  @impl Cauldron.Robot
   def gone?(%{me: nil}), do: true
   def gone?(_view), do: false
 
-  @impl Cauldron2D.Robot
+  @impl Cauldron.Robot
   def decide(view, memory, %{tick: tick, skill: skill}) do
     memory = %{
       memory

@@ -3,13 +3,13 @@ defmodule ExPilot.Sound do
   The sound each game event makes.
 
   `voice/1` maps an event name from `ExPilot.Game` to a `TuningFork.Voice`, a run of
-  them, or `nil` for silence. `Cauldron2D.Audio` places each by the event's position.
+  them, or `nil` for silence. `Cauldron.Audio` places each by the event's position.
   """
 
   alias TuningFork.{Envelope, Voice}
 
   @doc "The sound for an event name; `nil` for none."
-  @spec voice(atom()) :: Cauldron2D.Audio.sound()
+  @spec voice(atom()) :: Cauldron.Audio.sound()
   def voice(:fire) do
     Voice.new(shape: :square, freq: 880.0, sweep: 0.35, envelope: Envelope.hit(0.07), gain: 0.22)
   end

@@ -3,13 +3,13 @@ defmodule ExPilot.Music.InstrumentsTest do
 
   alias ExPilot.Music.Instruments
 
-  test "the recorded basses the pieces play are registered with the kit, with their licences" do
+  test "the recorded basses the pieces play are registered with the kit, with their licenses" do
     Instruments.register()
 
     for name <- ["fingerbass", "pickbass", "meatbass"] do
       assert TuningFork.Sfz.instrument?(name)
 
-      assert %{licence: "CC0 1.0", credit: credit, source: "github:" <> _} =
+      assert %{license: "CC0 1.0", credit: credit, source: "github:" <> _} =
                TuningFork.Sfz.instruments()[name]
 
       assert credit =~ ~r/FreePats|Karoryfer/

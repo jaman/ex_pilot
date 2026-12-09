@@ -1,7 +1,7 @@
 defmodule ExPilot.Music do
   @moduledoc """
   ExPilot's music: pieces written in Strudel, one per mood and kind of arena, each in
-  four layers — `:drums`, `:bass`, `:pad`, `:lead` — for `Cauldron2D.Audio.Music`.
+  four layers — `:drums`, `:bass`, `:pad`, `:lead` — for `Cauldron.Audio.Music`.
 
   | piece      | section     | when                                              |
   |------------|-------------|---------------------------------------------------|
@@ -27,11 +27,11 @@ defmodule ExPilot.Music do
   play.
 
   A bar is one Strudel cycle. Each layer is one Strudel chain, performed live on the
-  player's stage by `Cauldron2D.Audio.Music`; the chains are written for the number of
+  player's stage by `Cauldron.Audio.Music`; the chains are written for the number of
   bars in the table and repeat from there. The title and lobby differ only in layer
   levels, so they share one section. Sound names are Strudel's: the drum machines and
-  the General MIDI soundfonts, fetched on first use and synthesised until they arrive
-  (`Cauldron2D.Audio.Music.prefetch/1` at the application's start fetches them all
+  the General MIDI soundfonts, fetched on first use and synthesized until they arrive
+  (`Cauldron.Audio.Music.prefetch/1` at the application's start fetches them all
   ahead). Every drum, pad and lead chain plays into a hall unless it sets its own
   `.room(` (`polish/2`).
 
@@ -51,8 +51,8 @@ defmodule ExPilot.Music do
 
   @layers [:drums, :bass, :pad, :lead]
 
-  @doc "Every piece as `Cauldron2D.Audio.Music.piece/3` takes it, with its name."
-  @spec pieces() :: [{String.t(), Cauldron2D.Audio.Music.spec()}]
+  @doc "Every piece as `Cauldron.Audio.Music.piece/3` takes it, with its name."
+  @spec pieces() :: [{String.t(), Cauldron.Audio.Music.spec()}]
   def pieces do
     for {name, bpm, sections} <- scores() do
       chains =
@@ -100,7 +100,7 @@ defmodule ExPilot.Music do
   end
 
   @doc "Which piece, section and layer levels a player's view calls for on `screen`; `{:static, :play}` names the song a static stage loops for the arena's kind."
-  @spec cue(map() | nil, Cauldron2D.Client.Game.screen()) :: Cauldron2D.Audio.Music.cue()
+  @spec cue(map() | nil, Cauldron2D.Client.Game.screen()) :: Cauldron.Audio.Music.cue()
   def cue(view, {:static, :play}),
     do: %{piece: Static.piece(mode_of(view)), section: :song, layers: %{}}
 

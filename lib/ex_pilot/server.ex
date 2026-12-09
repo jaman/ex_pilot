@@ -25,17 +25,17 @@ defmodule ExPilot.Server do
     * `:http` — the port of the web pages, on every IPv4 interface; `false` or `0` for
       none. Default: `PORT` in the environment, else 2280
     * `:beacon`, `:beacon_port` — as `Cauldron2D.Drafter.Server` takes them
-    * `:music`, `:sfx` — the browsers' and desktops' sound, as `Cauldron2D.Net.Audio.set/1`
-      takes them: music `:personal` (default), `:arena` (`Cauldron2D.Net.Audio`'s `:world`),
+    * `:music`, `:sfx` — the browsers' and desktops' sound, as `Cauldron.Net.Audio.set/1`
+      takes them: music `:personal` (default), `:arena` (`Cauldron.Net.Audio`'s `:world`),
       `:dynamic`, `:static` or `:off`; effects
       `:personal` (default) or `:off`. With `:static` the songs of `ExPilot.Music.Static` are
       rendered at 44 100 Hz stereo as the server starts, in the background, unless they
       are on disk from before, under `$XDG_CACHE_HOME/expilot/music`
   """
 
-  alias Cauldron2D.Client.Game
+  alias Cauldron.Client.Game
+  alias Cauldron.Net.Audio
   alias Cauldron2D.Drafter.Server
-  alias Cauldron2D.Net.Audio
   alias ExPilot.Arenas
   alias ExPilot.Music.Static
 
@@ -94,7 +94,7 @@ defmodule ExPilot.Server do
       {_name, spec} = List.keyfind!(pieces, name, 0)
 
       Task.start(fn ->
-        Cauldron2D.Audio.Music.render_static(name, spec, section, 44_100, 2,
+        Cauldron.Audio.Music.render_static(name, spec, section, 44_100, 2,
           dir: Game.music_dir(ExPilot.Client)
         )
       end)
@@ -137,7 +137,7 @@ defmodule ExPilot.Server do
   """
   @spec accounts_path(Path.t()) :: Path.t()
   def accounts_path(legacy \\ "ex_pilot_accounts.bin") do
-    path = Cauldron2D.Paths.data(:expilot, "accounts.terms")
+    path = Cauldron.Paths.data(:expilot, "accounts.terms")
 
     if not File.exists?(path) and File.exists?(legacy) do
       File.mkdir_p!(Path.dirname(path))

@@ -6,9 +6,9 @@ defmodule ExPilot.WebTest do
   import Phoenix.LiveViewTest
   import Plug.Conn, only: [get_session: 2, get_resp_header: 2]
 
-  alias Cauldron2D.Input.Pad
-  alias Cauldron2D.Net.Link.Local
-  alias Cauldron2D.Net.Link.Socket
+  alias Cauldron.Input.Pad
+  alias Cauldron.Net.Link.Local
+  alias Cauldron.Net.Link.Socket
   alias ExPilot.Arenas
   alias ExPilot.Client
   alias ExPilot.Web.{Assets, Auth}
@@ -123,8 +123,8 @@ defmodule ExPilot.WebTest do
     assert html =~ ~r/<li[^>]*>.*#{ExPilot.Alias.of("alice")}.*in the lobby.*<\/li>/s
 
     world = Arenas.world_name(:webtest)
-    :ok = Cauldron2D.Player.join(world, "bob", %{username: "bob"})
-    on_exit(fn -> Cauldron2D.Player.leave(world, "bob") end)
+    :ok = Cauldron.Player.join(world, "bob", %{username: "bob"})
+    on_exit(fn -> Cauldron.Player.leave(world, "bob") end)
     assert shows(panel, ~r/2 pilots<\/span>/) == true
     assert render(panel) =~ ~r/#{ExPilot.Alias.of("bob")}.*in webtest/s
 
@@ -137,10 +137,10 @@ defmodule ExPilot.WebTest do
     {:ok, view, html} = live(logged_in(conn), "/lobby")
     assert html =~ "webtest"
     assert html =~ "nobody flying"
-    :ok = Cauldron2D.Player.join(Arenas.world_name(:webtest), "bob", %{username: "bob"})
+    :ok = Cauldron.Player.join(Arenas.world_name(:webtest), "bob", %{username: "bob"})
     assert shows(view, "1 pilot flying") == true
     assert render(view) =~ "in webtest"
-    Cauldron2D.Player.leave(Arenas.world_name(:webtest), "bob")
+    Cauldron.Player.leave(Arenas.world_name(:webtest), "bob")
     assert shows(view, "nobody flying") == true
     assert html =~ "Dogfight... 6 bases"
     assert html =~ ~s(href="/arena/webtest")
@@ -174,7 +174,7 @@ defmodule ExPilot.WebTest do
              %{
                "id" => "webtest",
                "name" => "webtest",
-               "kind" => %{"text" => "dogfight", "colour" => "#ffb84d"},
+               "kind" => %{"text" => "dogfight", "color" => "#ffb84d"},
                "players" => 0,
                "map" => "Dogfight... 6 bases",
                "teams" => []
@@ -199,7 +199,7 @@ defmodule ExPilot.WebTest do
     assert processes > 0
     assert busy >= 0.0 and busy <= 1.0
 
-    ExPilot.Arenas.world_name(:webtest) |> Cauldron2D.World.players()
+    ExPilot.Arenas.world_name(:webtest) |> Cauldron.World.players()
     Process.sleep(60)
     conn = get(build_conn(), "/api/stats")
 
@@ -223,7 +223,7 @@ defmodule ExPilot.WebTest do
     assert html =~ ~s(phx-hook="Arena")
     assert html =~ ~s(data-arena="webtest")
     assert html =~ "data-token="
-    assert html =~ "turn_left"
+    assert html =~ ~s(data-preset="wasd_arrows")
     assert html =~ "<canvas"
     assert html =~ ~s(class="stick")
 
@@ -231,11 +231,14 @@ defmodule ExPilot.WebTest do
         do: assert(html =~ ~s(data-action="#{action}"))
 
     assert html =~ ~s(href="/lobby")
-    assert html =~ "data-padmap="
-    assert html =~ "right_trigger"
-    assert html =~ ~s(&quot;aim&quot;:&quot;left&quot;)
 
     assert html =~ ~s(src="/gamepad.js?vsn=)
+    assert html =~ ~r|src="/draw/core\.js\?vsn=[0-9a-f]{8}"|
+
+    assert html =~
+             ~r|src="/draw/draw\.js\?vsn=[0-9a-f]{8}"></script>\s*<script src="/cauldron\.js|
+
+    assert get(conn, "/draw/core.js").status == 200
     assert length(Regex.scan(~r/class="[^"]*music-toggle[^"]*"/, html)) == 1
     refute html =~ "chrome-btn swap"
     assert html =~ ~s(data-side="left")
@@ -287,7 +290,7 @@ defmodule ExPilot.WebTest do
     refute Map.has_key?(Client.join_props(%{username: "alice", settings: %{}}), :shape)
   end
 
-  test "settings keep the controller's bindings in the account, the arena page hands them to the browser, and reset goes back to the default",
+  test "settings keep the controller's bindings in the account, the client's padmap reads them, and reset goes back to the default",
        %{conn: conn} do
     {:ok, view, html} = live(logged_in(conn), "/settings")
     assert html =~ ~s(name="fire")
@@ -313,9 +316,6 @@ defmodule ExPilot.WebTest do
     assert Client.padmap(%{username: "alice"}).fire == [:x]
     assert Client.padmap(%{username: "alice"}).thrust == ExPilot.Padmap.default().thrust
 
-    {:ok, _view, arena} = live(logged_in(conn), "/arena/webtest")
-    assert arena =~ ~r/&quot;x&quot;:\[[^\]]*&quot;fire&quot;/
-
     html = render_submit(view, "padmap", %{"fire" => "zz"})
     assert html =~ "zz"
     assert Auth.padmap("alice") == %{fire: [:x], shield: [:y, {:axis, :left_trigger, :pos}]}
@@ -333,9 +333,6 @@ defmodule ExPilot.WebTest do
 
     assert html =~ ~s(value="left_stick_xy+thrust")
     assert html =~ ~s(name="stick_thrust" value="on" checked)
-    {:ok, _view, arena} = live(logged_in(conn), "/arena/webtest")
-    assert arena =~ ~s(&quot;push&quot;:)
-    assert arena =~ ~s(&quot;action&quot;:&quot;thrust&quot;)
 
     pad = Pad.new(Client.padmap(%{username: "alice"}))
 
@@ -388,7 +385,7 @@ defmodule ExPilot.WebTest do
       subscribe_and_join(socket, ExPilot.Web.ArenaChannel, "arena:webtest", %{})
 
     assert_push("audio", %{rate: 44_100, channels: 2})
-    assert Cauldron2D.Audio.rate(socket.assigns.session.audio) == {44_100, 2}
+    assert Cauldron.Audio.rate(socket.assigns.session.audio) == {44_100, 2}
     Process.unlink(socket.channel_pid)
     leave(socket)
     Process.sleep(100)
@@ -421,10 +418,10 @@ defmodule ExPilot.WebTest do
       mode: :dogfight
     }
 
-    :ok = Cauldron2D.Ledger.record(ExPilot.Ledger, "webtest", row)
+    :ok = Cauldron.Ledger.record(ExPilot.Ledger, "webtest", row)
 
     :ok =
-      Cauldron2D.Ledger.record(ExPilot.Ledger, "webtest", %{
+      Cauldron.Ledger.record(ExPilot.Ledger, "webtest", %{
         row
         | id: "bob",
           name: "bob",
@@ -445,7 +442,7 @@ defmodule ExPilot.WebTest do
 
   test "the leaders API answers with the board", %{conn: _conn} do
     :ok =
-      Cauldron2D.Ledger.record(ExPilot.Ledger, "webtest", %{
+      Cauldron.Ledger.record(ExPilot.Ledger, "webtest", %{
         id: "dan",
         name: "dan",
         robot?: false,
@@ -470,7 +467,7 @@ defmodule ExPilot.WebTest do
     port = Application.get_env(:ex_pilot, ExPilot.Web.Endpoint)[:http][:port]
 
     assert {:ok, board} =
-             Cauldron2D.Net.Remote.leaders("http://127.0.0.1:#{port}/api", :all, :kills)
+             Cauldron.Net.Remote.leaders("http://127.0.0.1:#{port}/api", :all, :kills)
 
     assert Enum.any?(board, &(&1.name == "dan"))
   end
@@ -478,8 +475,8 @@ defmodule ExPilot.WebTest do
   test "the lobby lists who is online under the names they are seen as, and tells the player how they are seen",
        %{conn: conn} do
     world = Arenas.world_name(:webtest)
-    :ok = Cauldron2D.Player.join(world, "bob", %{username: "bob"})
-    on_exit(fn -> Cauldron2D.Player.leave(world, "bob") end)
+    :ok = Cauldron.Player.join(world, "bob", %{username: "bob"})
+    on_exit(fn -> Cauldron.Player.leave(world, "bob") end)
     Process.sleep(100)
 
     {:ok, _view, html} = live(logged_in(conn), "/lobby")
@@ -497,8 +494,8 @@ defmodule ExPilot.WebTest do
 
     :ok = Auth.put_admin("alice", true)
     world = Arenas.world_name(:webtest)
-    :ok = Cauldron2D.Player.join(world, "bob", %{username: "bob"})
-    on_exit(fn -> Cauldron2D.Player.leave(world, "bob") end)
+    :ok = Cauldron.Player.join(world, "bob", %{username: "bob"})
+    on_exit(fn -> Cauldron.Player.leave(world, "bob") end)
     Process.sleep(100)
 
     {:ok, view, html} = live(logged_in(conn), "/admin")
@@ -524,7 +521,7 @@ defmodule ExPilot.WebTest do
     html = render_click(view, "kick", %{"id" => "bob", "arena" => "webtest"})
     assert html =~ "kicked #{ExPilot.Alias.of("bob")}"
     Process.sleep(100)
-    refute "bob" in Cauldron2D.World.players(world)
+    refute "bob" in Cauldron.World.players(world)
   end
 
   test "the lobby challenges another pilot to a duel and lists it; only the two may fly it", %{
@@ -667,35 +664,40 @@ defmodule ExPilot.WebTest do
     assert ExPilot.Alias.of("alice") == anonymous
   end
 
-  test "a browser player joins the world through the channel, gets the sheet, the map and frames, and steers" do
+  test "a browser player joins the world through the channel, gets the sheet, the status and the scene as data, and thrusts with the page's preset" do
     {:ok, socket} = connect(ExPilot.Web.UserSocket, %{"token" => Auth.token("alice")})
     assert socket.assigns.settings == %{sfx: 0.5, music: 0.1}
 
-    {:ok, _reply, socket} = subscribe_and_join(socket, ExPilot.Web.ArenaChannel, "arena:webtest")
+    {:ok, _reply, socket} =
+      subscribe_and_join(socket, ExPilot.Web.ArenaChannel, "arena:webtest", %{
+        "preset" => "wasd_arrows"
+      })
+
     assert_push("sheet", %{url: url, tile: 16})
     assert url == Assets.sheet_path()
-    assert_push("map", %{width: 120, height: 120, wrap: true}, 2_000)
-    assert_push("frame", %{focus: [_, _], movers: movers, hud: hud}, 2_000)
-    assert Enum.any?(movers, fn [index, _, _] -> is_integer(index) end)
+    push(socket, "pane", %{"columns" => 40, "rows" => 22})
+    assert_push("status", %{focus: [_, _], hud: hud}, 2_000)
+    assert_push("scene", %{focus: [_, _], movers: [_ | _], cells: %{"world" => _}}, 2_000)
+    refute_push("picture", _)
     seen_as = ExPilot.Alias.of("alice")
     assert Enum.any?(hud, fn row -> Enum.any?(row, fn [text, _] -> text =~ seen_as end) end)
     refute Enum.any?(hud, fn row -> Enum.any?(row, fn [text, _] -> text =~ "alice" end) end)
 
     world = Arenas.world_name(:webtest)
-    assert "alice" in Cauldron2D.World.players(world)
+    assert "alice" in Cauldron.World.players(world)
 
-    push(socket, "input", %{"held" => ["thrust"], "aim" => nil})
+    push(socket, "key", %{"key" => "ArrowUp", "mods" => [], "down" => true})
     Process.sleep(200)
-    %{ships: %{"alice" => ship}} = Cauldron2D.World.snapshot(world)
+    %{ships: %{"alice" => ship}} = Cauldron.World.snapshot(world)
     refute ship.landed?
 
     Process.unlink(socket.channel_pid)
     leave(socket)
     Process.sleep(100)
-    refute "alice" in Cauldron2D.World.players(world)
+    refute "alice" in Cauldron.World.players(world)
   end
 
-  test "a desktop link over the WebSocket gets the sheet PNG, the map, frames and sound, steers, and leaves" do
+  test "a desktop link over the WebSocket gets the sheet PNG, the status, the scene as data and sound, thrusts, and leaves" do
     port = Application.get_env(:ex_pilot, ExPilot.Web.Endpoint)[:http][:port]
 
     {:ok, link} =
@@ -704,31 +706,27 @@ defmodule ExPilot.WebTest do
         token: Auth.token("alice"),
         topic: "arena:webtest",
         params: %{},
+        drawer: {Cauldron2D.Net.Drawer, atlas: :ex_pilot},
         owner: self()
       )
 
     assert_receive {:cauldron_link, :joined}, 2_000
 
-    assert_receive {:cauldron_link, :sheet, %{tile: 16, frames: [_ | _]},
-                    <<137, "PNG", _::binary>>},
-                   3_000
-
-    assert_receive {:cauldron_link, :map, %{width: 120, height: 120, wrap: true}}, 2_000
-
-    assert_receive {:cauldron_link, :frame, %{focus: {_, _}, movers: [_ | _], hud: [_ | _]}},
-                   2_000
-
+    assert_receive {:cauldron_link, :sheet, %{tile: 16}, <<137, "PNG", _::binary>>}, 3_000
+    Socket.pane(link, {40, 22})
+    assert_receive {:cauldron_link, :status, %{focus: {_, _}, hud: [_ | _]}}, 2_000
+    assert_receive {:cauldron_link, :scene, %Cauldron2D.Draw{movers: [_ | _]}}, 3_000
     assert_receive {:cauldron_link, :pcm, chunk} when byte_size(chunk) > 0, 3_000
 
     world = Arenas.world_name(:webtest)
-    Socket.input(link, %{held: ["thrust"], aim: nil})
+    Socket.key(link, :w, [], true)
     Process.sleep(200)
-    %{ships: %{"alice" => ship}} = Cauldron2D.World.snapshot(world)
+    %{ships: %{"alice" => ship}} = Cauldron.World.snapshot(world)
     refute ship.landed?
 
     Socket.leave(link)
     Process.sleep(200)
-    refute "alice" in Cauldron2D.World.players(world)
+    refute "alice" in Cauldron.World.players(world)
   end
 
   test "the API serves the library's remote calls: login, register and the arenas with their kind" do
@@ -736,12 +734,12 @@ defmodule ExPilot.WebTest do
     url = "http://127.0.0.1:#{port}/api"
 
     assert {:error, "no such name and password"} =
-             Cauldron2D.Net.Remote.login(url, "alice", "wrong", false)
+             Cauldron.Net.Remote.login(url, "alice", "wrong", false)
 
-    assert {:ok, token} = Cauldron2D.Net.Remote.login(url, "alice", "alices password", false)
+    assert {:ok, token} = Cauldron.Net.Remote.login(url, "alice", "alices password", false)
     assert {:ok, "alice"} = Auth.verify(token)
-    assert {:ok, _} = Cauldron2D.Net.Remote.login(url, "dave", "daves password", true)
-    assert {:error, "taken"} = Cauldron2D.Net.Remote.login(url, "dave", "daves password", true)
+    assert {:ok, _} = Cauldron.Net.Remote.login(url, "dave", "daves password", true)
+    assert {:error, "taken"} = Cauldron.Net.Remote.login(url, "dave", "daves password", true)
 
     assert {:ok,
             [
@@ -752,7 +750,7 @@ defmodule ExPilot.WebTest do
                 teams: [],
                 players: 0
               }
-            ]} = Cauldron2D.Net.Remote.worlds(url)
+            ]} = Cauldron.Net.Remote.worlds(url)
   end
 
   test "the client's arenas from a URL or a node carry worlds reached through the library's remote" do
@@ -763,8 +761,9 @@ defmodule ExPilot.WebTest do
              %{
                id: "webtest",
                world:
-                 {:via, Cauldron2D.Net.Remote.Worlds,
-                  {:url, ^url, "t", "webtest", [topic: "arena"]}}
+                 {:via, Cauldron.Net.Remote.Worlds,
+                  {:url, ^url, "t", "webtest",
+                   [topic: "arena", drawer: {Cauldron2D.Net.Drawer, atlas: :ex_pilot}]}}
              }
            ] = Client.worlds(%{source: {:url, url, "t"}})
 
@@ -775,7 +774,7 @@ defmodule ExPilot.WebTest do
                id: :webtest,
                name: "webtest",
                map: "Dogfight... 6 bases",
-               world: {:via, Cauldron2D.Net.Remote.Worlds, {:node, _, :webtest}}
+               world: {:via, Cauldron.Net.Remote.Worlds, {:node, _, :webtest}}
              }
            ] = Client.worlds(%{source: {:node, node()}})
 
@@ -783,12 +782,13 @@ defmodule ExPilot.WebTest do
     assert [] = Client.worlds(%{source: {:node, :nobody@nowhere}})
   end
 
-  test "the desktop's local link joins a world of this node through ExPilot.Client and gets the sheet, the map and frames" do
+  test "the desktop's local link joins a world of this node through ExPilot.Client and gets the sheet, the status and pictures" do
     world = Arenas.world_name(:webtest)
 
     {:ok, link} =
       Local.start_link(
         game: ExPilot.Client,
+        drawer: Cauldron2D.Net.Drawer,
         world: world,
         name: "alice",
         props: %{username: "alice", sink: TuningFork.Sink.Silent},
@@ -796,12 +796,13 @@ defmodule ExPilot.WebTest do
       )
 
     assert_receive {:cauldron_link, :sheet, %{tile: 16}, <<137, "PNG", _::binary>>}, 3_000
-    assert_receive {:cauldron_link, :map, %{width: 120, height: 120}}, 2_000
-    assert_receive {:cauldron_link, :frame, %{movers: [_ | _], hud: [_ | _]}}, 2_000
-    assert "alice" in Cauldron2D.World.players(world)
+    Local.pane(link, {40, 22})
+    assert_receive {:cauldron_link, :status, %{hud: [_ | _]}}, 2_000
+    assert_receive {:cauldron_link, :picture, %FrenchCurve.Raster{}}, 3_000
+    assert "alice" in Cauldron.World.players(world)
     GenServer.stop(link)
     Process.sleep(100)
-    refute "alice" in Cauldron2D.World.players(world)
+    refute "alice" in Cauldron.World.players(world)
   end
 
   test "a desktop link with a bad token is refused" do
@@ -827,9 +828,9 @@ defmodule ExPilot.WebTest do
     {:ok, _reply, socket} =
       subscribe_and_join(socket, ExPilot.Web.ArenaChannel, "arena:webtest", %{"spectate" => "1"})
 
-    assert_push("frame", %{hud: hud}, 2_000)
+    assert_push("status", %{hud: hud}, 2_000)
     assert Enum.any?(hud, fn row -> Enum.any?(row, fn [text, _] -> text =~ "watching" end) end)
-    %{ships: ships} = Cauldron2D.World.snapshot(Arenas.world_name(:webtest))
+    %{ships: ships} = Cauldron.World.snapshot(Arenas.world_name(:webtest))
     refute Map.has_key?(ships, "alice")
     Process.unlink(socket.channel_pid)
     leave(socket)

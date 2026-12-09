@@ -11,7 +11,7 @@ defmodule ExPilot.Web.AdminLive do
 
   import ExPilot.Web.Components
 
-  alias Cauldron2D.{Player, Stats}
+  alias Cauldron.{Player, Stats}
   alias Drafter.Accounts
   alias ExPilot.{Alias, Arenas, Duels, Ledger, Roster}
   alias ExPilot.Web.Auth

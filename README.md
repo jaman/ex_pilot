@@ -64,7 +64,7 @@ ships bounce apart. Walls bounce a ship that touches them slowly or with its shi
 an unshielded bounce costs fuel — and crash one that hits them faster.
 
 The hud is a column down the left as in XPilot: the radar on top — you in yellow,
-teammates blue, enemies red, bases grey — then you, your items and the scores, with the
+teammates blue, enemies red, bases gray — then you, your items and the scores, with the
 arena's messages along the bottom; it counts the enemies still in the round. `t` talks to
 the arena; `?` shows the keys (tap to keep, hold to peek); `+`/`-` (the wheel, a pinch)
 zoom out to the whole arena and back and `0` puts it back; `Esc` or `q` goes back to the
@@ -111,7 +111,7 @@ each have their own pieces.
 From the browser's lobby, challenge a pilot on an arena, first to a number of kills: a
 private arena appears in every lobby — the two of you fly it, anyone can watch — and
 closes when it is won. Watching, the arrows or a drag pan the view, the wheel and a pinch
-zoom about the pointer, and `0` recentres it: watch a duel from above, or close in on it.
+zoom about the pointer, and `0` recenters it: watch a duel from above, or close in on it.
 
 ## Leaders
 
@@ -180,7 +180,7 @@ ssh -p 2222 alice@host                                     # play
 ssh -p 2222 -R 24713:127.0.0.1:4713 alice@host             # play with sound
 ```
 
-The game synthesises its sound on the server and sends it back down the reverse tunnel to
+The game synthesizes its sound on the server and sends it back down the reverse tunnel to
 whatever listens on your machine's port 4713 — `ffplay` on any OS with `ffmpeg`
 (`brew install ffmpeg`, `winget install ffmpeg`, `apt install ffmpeg`):
 
@@ -247,7 +247,7 @@ the files on disk and how the code is put together.
 
 ## License
 
-MIT. The classic maps are community contributions with no stated licence and are fetched
+MIT. The classic maps are community contributions with no stated license and are fetched
 rather than shipped; the XPilot source is GPL and was read, not copied.
 
 The scores under `priv/scores` are LilyPond engravings from the Mutopia Project

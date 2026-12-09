@@ -113,7 +113,7 @@ defmodule ExPilot.FeaturesTest do
   end
 
   describe "using items" do
-    test "afterburner thrusts harder, armour absorbs a shot, cloak hides the ship from others" do
+    test "afterburner thrusts harder, armor absorbs a shot, cloak hides the ship from others" do
       plain =
         game()
         |> joined(:a)
@@ -135,11 +135,11 @@ defmodule ExPilot.FeaturesTest do
       game =
         game
         |> place(:a, {10.0, 6.0}, heading: 0)
-        |> place(:b, {14.0, 6.0}, heading: 32, with: [armour: 1])
+        |> place(:b, {14.0, 6.0}, heading: 32, with: [armor: 1])
 
       game = game |> holding(:a, [:fire]) |> play(1) |> holding(:a, []) |> play(30)
       assert ship(game, :b).alive?
-      assert ship(game, :b).armour == 0
+      assert ship(game, :b).armor == 0
 
       cloaked =
         game()

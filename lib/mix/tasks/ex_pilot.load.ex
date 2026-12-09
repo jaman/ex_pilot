@@ -2,7 +2,7 @@ defmodule Mix.Tasks.ExPilot.Load do
   @shortdoc "Load a running ExPilot server with players and watchers"
 
   @moduledoc """
-  Run `Cauldron2D.Net.Load` against an ExPilot server started elsewhere
+  Run `Cauldron.Net.Load` against an ExPilot server started elsewhere
   (`mix ex_pilot.serve` in another terminal, or another machine), with the players
   holding ExPilot's own actions: a report every few seconds, a summary at the end, and
   every report and the summary written as JSON lines to a file as the run goes.
@@ -29,7 +29,7 @@ defmodule Mix.Tasks.ExPilot.Load do
 
   use Mix.Task
 
-  alias Cauldron2D.Net.Load
+  alias Cauldron.Net.Load
 
   @held [:turn_left, :turn_right, :thrust, :fire]
 
@@ -61,7 +61,7 @@ defmodule Mix.Tasks.ExPilot.Load do
 
     out =
       Keyword.get_lazy(opts, :out, fn ->
-        Cauldron2D.Paths.data(
+        Cauldron.Paths.data(
           :expilot,
           "load/#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic)}.jsonl"
         )

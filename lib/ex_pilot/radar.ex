@@ -1,13 +1,13 @@
 defmodule ExPilot.Radar do
   @moduledoc """
   XPilot's radar on `Cauldron2D.Minimap`: the whole arena in a few rows of braille,
-  walls in blue, bases grey, the player's ship yellow, teammates blue and enemies red.
+  walls in blue, bases gray, the player's ship yellow, teammates blue and enemies red.
   With `radar.players?` false in the view (the map's `playersonradar`), only the
   player's own ship is marked.
 
       ExPilot.Radar.rows(arena, view, {30, 12})
 
-  Each row is a list of `{text, colour}` runs, a hud row. The scaled walls are kept per
+  Each row is a list of `{text, color}` runs, a hud row. The scaled walls are kept per
   map name and radar size after the first call, so a map's name must be unique among
   the maps open at once.
   """
@@ -41,14 +41,14 @@ defmodule ExPilot.Radar do
 
     ships =
       for ship <- view.ships, ship.alive?, shown? or (me != nil and ship.id == me.id) do
-        {ship.pos, colour(ship, me), 2}
+        {ship.pos, color(ship, me), 2}
       end
 
     bases = for %{pos: {x, y}} <- Arena.bases(arena), do: {{x + 0.5, y + 0.5}, @base, 1}
-    Enum.sort_by(ships, fn {_, colour, _} -> priority(colour) end) ++ bases
+    Enum.sort_by(ships, fn {_, color, _} -> priority(color) end) ++ bases
   end
 
-  defp colour(ship, me) do
+  defp color(ship, me) do
     cond do
       me != nil and ship.id == me.id -> @me
       me != nil and me.team != nil and ship.team == me.team -> @team

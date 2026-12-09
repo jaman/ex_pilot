@@ -1,9 +1,9 @@
 defmodule ExPilot.ServerTest do
   use ExUnit.Case, async: false
 
-  alias Cauldron2D.Client.Hud
-  alias Cauldron2D.Net.Audio
-  alias Cauldron2D.World
+  alias Cauldron.Client.Hud
+  alias Cauldron.Net.Audio
+  alias Cauldron.World
   alias Drafter.Accounts
   alias ExPilot.Arenas
 
@@ -78,7 +78,7 @@ defmodule ExPilot.ServerTest do
       System.cmd("kill", [Integer.to_string(holder)])
     end)
 
-    assert Cauldron2D.Ledger.access(ExPilot.Ledger) == {:held, holder}
+    assert Cauldron.Ledger.access(ExPilot.Ledger) == {:held, holder}
 
     assert {:error, {:ledger_held, ^holder}} =
              ExPilot.Server.start(

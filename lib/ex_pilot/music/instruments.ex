@@ -1,6 +1,6 @@
 defmodule ExPilot.Music.Instruments do
   @moduledoc """
-  The recorded instruments the pieces play beside the synthesised ones, registered with
+  The recorded instruments the pieces play beside the synthesized ones, registered with
   `TuningFork.Sfz` when the application starts: FreePats' fingered and picked electric
   bass and Karoryfer Samples' meatbass, all CC0, fetched from where they are published.
   """
@@ -8,19 +8,19 @@ defmodule ExPilot.Music.Instruments do
   @instruments %{
     "fingerbass" => %{
       source: "github:freepats/electric-bass-YR/master/FingerBassYR 20190930.sfz",
-      licence: "CC0 1.0",
+      license: "CC0 1.0",
       credit: "FreePats, Yamaha RBX bass",
       what: "an electric bass, fingered"
     },
     "pickbass" => %{
       source: "github:freepats/electric-bass-YR/master/PickedBassYR 20190930.sfz",
-      licence: "CC0 1.0",
+      license: "CC0 1.0",
       credit: "FreePats, Yamaha RBX bass",
       what: "an electric bass, picked"
     },
     "meatbass" => %{
       source: "github:sfzinstruments/karoryfer.meatbass/master/Programs/pizz_basic_map.sfz",
-      licence: "CC0 1.0",
+      license: "CC0 1.0",
       credit: "Karoryfer Samples, a 1958 Otto Rubner double bass",
       what: "a double bass, plucked"
     }

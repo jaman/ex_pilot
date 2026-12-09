@@ -10,7 +10,7 @@ The engine, the arenas, the robots' runner, the ledger, the beacon, the remote c
 the load test, the ssh and web servers and every client's screens are Cauldron's
 ([Cauldron](https://github.com/jaman/cauldron): `cauldron_2d`, `cauldron_2d_drafter`,
 `cauldron_2d_net`, `cauldron_2d_wx`, `linocut`); ExPilot is the rules, the maps, the art,
-the sound, the robots' judgement and its own pages. The terminal client is drawn by
+the sound, the robots' judgment and its own pages. The terminal client is drawn by
 [`drafter`](https://hex.pm/packages/drafter) and everything is heard through
 [`tuning_fork`](https://hex.pm/packages/tuning_fork).
 
@@ -27,11 +27,11 @@ The web client is `cauldron_2d_net` plus `ExPilot.Web`; its design is
 | `ExPilot.Ship`, `ExPilot.Shipshape` | a ship and the classic shape notation |
 | `ExPilot.Gear`, `ExPilot.Items`, `ExPilot.Weapons` | what a ship carries and fires |
 | `ExPilot.Ball`, `ExPilot.Targets`, `ExPilot.Race` | the team modes: the ball on its string, the targets, the checkpoints |
-| `ExPilot.Robot` | a robot's judgement, a `Cauldron2D.Robot` brain: it hunts, fires with a line of sight, refuels, and finds its way on `Cauldron2D.Grid.Coarse` |
+| `ExPilot.Robot` | a robot's judgment, a `Cauldron2D.Robot` brain: it hunts, fires with a line of sight, refuels, and finds its way on `Cauldron2D.Grid.Coarse` |
 | `ExPilot.Ledger` | ExPilot's metrics on `Cauldron2D.Ledger`, and the boards' values as text |
 | `ExPilot.Alias` | the name an account is seen under: its alias, or an anonymous name derived from the username with the endpoint's secret |
 | `ExPilot.Roster` | who is in which arena since when, and the last joins and leaves, from `Cauldron2D.World.Presence` |
-| `ExPilot.Mode` | the kinds of arena, in words and colour |
+| `ExPilot.Mode` | the kinds of arena, in words and color |
 | `ExPilot.Radar` | the hud's minimap on `Cauldron2D.Minimap` |
 | `ExPilot.Duels`, `ExPilot.Duels.Remote` | challenges as private arenas; a challenge sent to another server |
 | `ExPilot.Terminal`, `ExPilot.Wx` | the terminal and the desktop, each with its own title around the shared screens |
@@ -119,7 +119,7 @@ Every account has its own sound port on the server — 24713 for the first accou
 registered, 24714 for the next, and so on. The accounts are in
 `$XDG_DATA_HOME/expilot/accounts.terms` (`~/.local/share/expilot/accounts.terms`), a text
 file with one Erlang term per account — name, `number`, props — that you can read as it
-is (`number` 1 means port 24714). The game synthesises on the server and sends raw PCM
+is (`number` 1 means port 24714). The game synthesizes on the server and sends raw PCM
 (signed 16-bit, 44100 Hz, stereo) through the reverse tunnel to whatever listens on the
 player's port 4713.
 
@@ -136,12 +136,12 @@ is where to trade quality for sessions.
 
 ## What a session costs, and the music policies
 
-Sound is the server's largest cost a session: a synthesiser each at 44.1 kHz, a third of
+Sound is the server's largest cost a session: a synthesizer each at 44.1 kHz, a third of
 a core or so (0.39 of a core at 44 kHz, 0.22 at 22). `mix ex_pilot.serve --music` picks
 the policy:
 
 - `personal` (the default) gives each session its own music, following its own view
-- `arena` synthesises one music stage a world and mixes it under each session's own
+- `arena` synthesizes one music stage a world and mixes it under each session's own
   effects
 - `dynamic` keeps personal music but drops every session to 22.05 kHz while the node's
   schedulers are over 60% busy (back at under 30%, thirty seconds apart at least)

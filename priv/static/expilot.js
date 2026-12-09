@@ -72,8 +72,8 @@
   function touchZoom(el, game) {
     var out = el.querySelector(".zoom-out");
     var back = el.querySelector(".zoom-in");
-    if (out) out.addEventListener("pointerdown", function (event) { event.preventDefault(); game.zoomBy(0.7); });
-    if (back) back.addEventListener("pointerdown", function (event) { event.preventDefault(); game.zoomBy(1 / 0.7); });
+    if (out) out.addEventListener("pointerdown", function (event) { event.preventDefault(); game.zoomOut(); });
+    if (back) back.addEventListener("pointerdown", function (event) { event.preventDefault(); game.zoomIn(); });
   }
 
   function musicToggles(el, game) {

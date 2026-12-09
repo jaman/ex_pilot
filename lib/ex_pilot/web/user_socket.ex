@@ -5,7 +5,7 @@ defmodule ExPilot.Web.UserSocket do
   and that kind's sound levels.
   """
 
-  use Cauldron2D.Net.Socket,
+  use Cauldron.Net.Socket,
     channel: ExPilot.Web.ArenaChannel,
     verify: {ExPilot.Web.Auth, :connect},
     topic: "arena",

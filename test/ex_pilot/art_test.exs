@@ -60,7 +60,7 @@ defmodule ExPilot.ArtTest do
     assert {:error, :no_outline} = Shipshape.parse("(EN: 1,1)")
   end
 
-  test "a player's own shipshape is installed on first sight and drawn with the team's colour" do
+  test "a player's own shipshape is installed on first sight and drawn with the team's color" do
     Art.install()
     shape = "(SH: 15,0 -8,8 -8,-8)(EN: -8,0)(MG: 15,0)"
     art = Art.ship_shape(shape, 2, 5)
@@ -72,7 +72,7 @@ defmodule ExPilot.ArtTest do
     assert Art.ship_shape("nonsense", 2, 5) == Art.ship(2, 5)
   end
 
-  test "a ship without a team gets its own shape in the plain colour, like the default ship" do
+  test "a ship without a team gets its own shape in the plain color, like the default ship" do
     Art.install()
     shape = "(SH: 15,0 -10,5 -6,0 -10,-5)(EN: -6,0)(MG: 15,0)"
     assert {:ship, {0, _}, 5} = art = Art.ship_shape(shape, nil, 5)

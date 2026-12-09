@@ -1,8 +1,8 @@
 defmodule ExPilot.Roster do
   @moduledoc """
   Who is logged in, by what kind of client, in which arena, since when, and what
-  happened lately: every session `Cauldron2D.Sessions` lists and every join and leave
-  `Cauldron2D.World.Presence` announces, kept for the admin page and the lobby.
+  happened lately: every session `Cauldron.Sessions` lists and every join and leave
+  `Cauldron.World.Presence` announces, kept for the admin page and the lobby.
 
       ExPilot.Roster.online()
       #=> [%{id: "alice", kind: :web, arena: :dogfight, since: 1789718400},
@@ -20,8 +20,8 @@ defmodule ExPilot.Roster do
 
   use GenServer
 
-  alias Cauldron2D.Sessions
-  alias Cauldron2D.World.Presence
+  alias Cauldron.Sessions
+  alias Cauldron.World.Presence
   alias ExPilot.Arenas
 
   @kept 100
@@ -158,7 +158,7 @@ defmodule ExPilot.Roster do
 
   defp arena_of(world) do
     Enum.find_value(Arenas.list(), fn %{id: id} ->
-      if Cauldron2D.Worlds.running(id) == world, do: id
+      if Cauldron.Worlds.running(id) == world, do: id
     end)
   end
 end

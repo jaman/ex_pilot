@@ -24,9 +24,9 @@ defmodule ExPilot.Terminal do
 
   use Drafter.App, key_release: true, cell_size: true, controller: true, frame_pacing: :always
 
-  alias Cauldron2D.Beacon
+  alias Cauldron.Beacon
+  alias Cauldron.Net.Remote
   alias Cauldron2D.Drafter.Client
-  alias Cauldron2D.Net.Remote
   alias ExPilot.{Ledger, Server}
   alias ExPilot.Wx.Screens
 

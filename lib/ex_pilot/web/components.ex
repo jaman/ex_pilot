@@ -7,7 +7,8 @@ defmodule ExPilot.Web.Components do
 
   use Phoenix.Component
 
-  alias Cauldron2D.Net.Sheet
+  alias Cauldron2D.Net.Atlas
+  alias Cauldron2D.Net.Scene.Items
   alias ExPilot.Art
   alias ExPilot.Web.{Assets, PilotsLive}
   alias Phoenix.LiveView.JS
@@ -75,12 +76,10 @@ defmodule ExPilot.Web.Components do
   @doc "The inline style that shows `art` from the versioned sheet."
   @spec sprite_style(term()) :: String.t()
   def sprite_style(art) do
-    sheet = Sheet.cached(Art.name())
-    index = Map.get(sheet.arts, art, 0)
-    [x, y] = Enum.at(sheet.frames, index)
-    {width, height} = Sheet.dimensions(sheet)
+    index = Atlas.cached(Art.name()).index
+    [x, y, art_width, art_height] = hd(Map.fetch!(index.arts, Items.art_name(art)).frames)
     scale = @sprite_scale
 
-    "background-image: url(#{Assets.sheet_path()}); background-position: -#{x * scale}px -#{y * scale}px; background-size: #{width * scale}px #{height * scale}px; width: #{sheet.tile * scale}px; height: #{sheet.tile * scale}px"
+    "background-image: url(#{Assets.sheet_path()}); background-position: -#{x * scale}px -#{y * scale}px; background-size: #{index.width * scale}px #{index.height * scale}px; width: #{art_width * scale}px; height: #{art_height * scale}px"
   end
 end

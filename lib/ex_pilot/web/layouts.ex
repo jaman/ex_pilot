@@ -5,7 +5,11 @@ defmodule ExPilot.Web.Layouts do
 
   alias ExPilot.Web.Assets
 
+  @draw_files ~w(core.js volume.js surface.js parallax.js screen.js iso.js oblique.js mode7.js first_person.js draw.js)
+
   def root(assigns) do
+    assigns = assign(assigns, :draw_files, @draw_files)
+
     ~H"""
     <!DOCTYPE html>
     <html lang="en">
@@ -25,6 +29,7 @@ defmodule ExPilot.Web.Layouts do
         <script src={Assets.path(:phoenix, "phoenix.min.js", at: "/vendor")}></script>
         <script src={Assets.path(:phoenix_live_view, "phoenix_live_view.min.js", at: "/vendor")}></script>
         <script src={Assets.path(:gamepad, "gamepad.js")}></script>
+        <script :for={file <- @draw_files} src={Assets.path(:cauldron_2d_net, "draw/" <> file)}></script>
         <script src={Assets.path(:cauldron_2d_net, "cauldron.js")}></script>
         <script src={Assets.path(:ex_pilot, "expilot.js")}></script>
         <script>document.documentElement.classList.toggle("touch", ExPilot.touch());</script>
@@ -46,14 +51,15 @@ defmodule ExPilot.Web.Layouts do
                   socketUrl: "/socket",
                   socketParams: { token: el.dataset.token, kind: touch ? "touch" : "web" },
                   topic: "arena:" + el.dataset.arena,
-                  params: Object.assign({}, el.dataset.team ? { team: el.dataset.team } : {}, el.dataset.spectate ? { spectate: el.dataset.spectate } : {}),
+                  params: Object.assign({ preset: el.dataset.preset }, el.dataset.team ? { team: el.dataset.team } : {}, el.dataset.spectate ? { spectate: el.dataset.spectate } : {}),
                   hud: el.querySelector(".hud"),
                   scale: touch ? ExPilot.touchTile() : parseInt(el.dataset.scale || "32", 10),
-                  keymap: JSON.parse(el.dataset.keymap),
-                  padmap: JSON.parse(el.dataset.padmap),
-                  steering: ["turn_left", "turn_right"],
-                  zoom: { min: 2, max: 64 },
                   onOver: function (over) { hook.pushEvent("over", over); },
+                  onGo: function (to, go) {
+                    var places = { lobby: "/lobby", settings: "/settings", guide: "/guide", title: "/lobby", quit: "/lobby" };
+                    if (to === "world") window.location.href = "/arena/" + encodeURIComponent(go.id);
+                    else if (places[to]) window.location.href = places[to];
+                  },
                   onError: function (reason) { hook.pushEvent("refused", { reason: reason }); },
                   onStats: function (stats) {
                     var meter = document.getElementById("meter");

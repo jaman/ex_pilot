@@ -106,7 +106,7 @@ defmodule ExPilot.RulesTest do
       refute ship(seconds(landed, 10.5), :a).alive?
     end
 
-    test "refuelling in time keeps the ship" do
+    test "refueling in time keeps the ship" do
       game = game() |> joined(:a) |> place(:a, {6.0, 8.0}, with: [fuel: 0.0])
       refilled = game |> seconds(6.0) |> place(:a, {10.5, 4.5}, with: [fuel: 0.0]) |> seconds(5.0)
       assert ship(refilled, :a).alive?
@@ -229,7 +229,7 @@ defmodule ExPilot.RulesTest do
       assert ship(full, :a).max_fuel == 2600.0
 
       s = ship(game() |> joined(:a), :a)
-      {packed, _rng} = Items.pick_up(s, :fuel, Cauldron2D.Rng.new(7))
+      {packed, _rng} = Items.pick_up(s, :fuel, Cauldron.Rng.new(7))
       assert packed.fuel >= 1500.0 and packed.fuel <= 2011.0
       tanked = Items.pick_up(s, :tank)
       assert_in_delta tanked.max_fuel, 3466.67, 0.01
@@ -446,7 +446,7 @@ defmodule ExPilot.RulesTest do
       assert Items.has?(s, :mine) and s.items.mine == 2
       assert Items.has?(s, :laser)
       assert_in_delta s.max_fuel, 3466.67, 0.01
-      assert s.armour == 1
+      assert s.armor == 1
 
       assert ship(Game.step(%{game | ships: Map.put(game.ships, :a, Ship.die(s, 0.0))}, @dt), :a).items.mine ==
                2

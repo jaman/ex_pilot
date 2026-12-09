@@ -14,7 +14,7 @@ defmodule ExPilot.Web.LoginLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="centre">
+    <div class="center">
       <div class="card login">
         <h1 class="wordmark">EXPILOT<small>an XPilot for the browser and the terminal, on the same worlds</small></h1>
         <form phx-submit={if @registering, do: "register", else: "login"}>

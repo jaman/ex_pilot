@@ -1,7 +1,7 @@
 defmodule ExPilot.RosterTest do
   use ExUnit.Case, async: false
 
-  alias Cauldron2D.Player
+  alias Cauldron.Player
   alias ExPilot.{Arenas, Roster}
 
   @fixture Path.join(__DIR__, "../fixtures/dogfight.map.gz")
@@ -38,7 +38,7 @@ defmodule ExPilot.RosterTest do
 
     session =
       spawn(fn ->
-        :ok = Cauldron2D.Sessions.track("cal", :web)
+        :ok = Cauldron.Sessions.track("cal", :web)
         send(parent, :tracked)
 
         receive do

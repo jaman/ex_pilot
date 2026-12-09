@@ -1,19 +1,19 @@
 defmodule ExPilot.Arenas do
   @moduledoc """
-  ExPilot's arenas on `Cauldron2D.Worlds`: a map each, its world an `ExPilot.Game`,
+  ExPilot's arenas on `Cauldron.Worlds`: a map each, its world an `ExPilot.Game`,
   its robots (`ExPilot.Robot`) and its ledger recorder seated beside it.
 
       :ok = ExPilot.Arenas.register(:dogfight, "priv/maps/dogfight.map.gz")
       ExPilot.Arenas.list()
-      Cauldron2D.Player.join(ExPilot.Arenas.world_name(:dogfight), "alice", %{})
+      Cauldron.Player.join(ExPilot.Arenas.world_name(:dogfight), "alice", %{})
 
   The map of a registered arena is kept under its name for the clients to draw from;
   `map/1` reads it, `adopt/2` keeps a map that came from another node. Everything else
   — starting on the first join, stopping when idle, `humans/1`, `running/1` — is
-  `Cauldron2D.Worlds`'s.
+  `Cauldron.Worlds`'s.
   """
 
-  alias Cauldron2D.Worlds
+  alias Cauldron.Worlds
   alias ExPilot.{Map, Mode, Robot}
 
   @type id :: atom()
@@ -59,7 +59,7 @@ defmodule ExPilot.Arenas do
     recorder = %{
       id: {:recorder, id},
       start:
-        {Cauldron2D.Ledger.Recorder, :start_link,
+        {Cauldron.Ledger.Recorder, :start_link,
          [
            [
              world: world,
@@ -76,7 +76,7 @@ defmodule ExPilot.Arenas do
         %{
           id: {:robot, id, n},
           start:
-            {Cauldron2D.Robot, :start_link,
+            {Cauldron.Robot, :start_link,
              [[brain: Robot, world: world, number: n, brain_opts: [arena: id]]]},
           restart: :transient
         }
